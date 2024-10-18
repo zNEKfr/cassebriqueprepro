@@ -4,11 +4,11 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
 public class Ball {
-    private double xPos = GameSettings.WIDTH / 2;
-    private double yPos = GameSettings.HEIGHT / 2;
+    public double xPos = GameSettings.WIDTH / 2;
+    public double yPos = GameSettings.HEIGHT / 2;
     private int xSpeed = 1;
     private int ySpeed = 1;
-    private final int size = 10;
+    public final int size = 10;
 
     public void move() {
         xPos += xSpeed;
@@ -52,7 +52,7 @@ public class Ball {
 
     //Getters
 
-    public int getSize() {
+    /*public int getSize() {
         return size;
     }
 
@@ -62,4 +62,4 @@ public class Ball {
 
     public double getYPos() {
         return xPos;
-    }
+    }*/
