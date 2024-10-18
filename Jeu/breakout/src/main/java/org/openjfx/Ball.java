@@ -6,8 +6,8 @@ import javafx.scene.paint.Color;
 public class Ball {
     public double xPos = GameSettings.WIDTH / 2;
     public double yPos = GameSettings.HEIGHT / 2;
-    private int xSpeed = 1;
-    private int ySpeed = 1;
+    private int xSpeed = 2;
+    private int ySpeed = 2;
     public final int size = 10;
 
     public void move() {
