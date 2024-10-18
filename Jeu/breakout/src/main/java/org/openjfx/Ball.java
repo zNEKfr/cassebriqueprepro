@@ -1,0 +1,65 @@
+package org.openjfx;
+
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+
+public class Ball {
+    private double xPos = GameSettings.WIDTH / 2;
+    private double yPos = GameSettings.HEIGHT / 2;
+    private int xSpeed = 1;
+    private int ySpeed = 1;
+    private final int size = 10;
+
+    public void move() {
+        xPos += xSpeed;
+        yPos += ySpeed;
+    }
+
+    public void reverseYSpeed() {
+        ySpeed = -ySpeed;
+    }
+
+    public boolean checkRacketCollision(Racket racket) {
+        return yPos + size >= racket.getYPos() && xPos + size >= racket.getXPos() - racket.getWidth() / 2
+                && xPos <= racket.getXPos() + racket.getWidth() / 2;
+    }
+
+    public void checkWallCollision() {
+        if (xPos <= 0 || xPos >= GameSettings.WIDTH - size) {
+            xSpeed = -xSpeed;
+        }
+
+        if (yPos <= 0) {
+            ySpeed = -ySpeed;
+        }
+    }
+
+    public boolean isOutOfBound() {
+        return yPos > GameSettings.HEIGHT;
+    }
+
+    public void draw(GraphicsContext gc) {
+        gc.setFill(Color.WHITE);
+        gc.fillOval(xPos, yPos, size, size);
+    }
+
+    public void reset() {
+        xPos = GameSettings.WIDTH / 2;
+        yPos = GameSettings.HEIGHT / 2;
+    }
+}
+
+
+    //Getters
+
+    public int getSize() {
+        return size;
+    }
+
+    public double getXPos() {
+        return xPos;
+    }
+
+    public double getYPos() {
+        return xPos;
+    }
