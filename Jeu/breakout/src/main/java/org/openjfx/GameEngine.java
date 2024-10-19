@@ -1,3 +1,4 @@
+
 package org.openjfx;
 
 import javafx.scene.canvas.Canvas;
@@ -36,7 +37,7 @@ public class GameEngine {
         if (gameStarted) {
             gc.setFill(Color.WHITE);
             gc.setFont(Font.font(25));
-            gc.fillText("Score: " + score, GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+            gc.fillText("Score: " + score, GameSettings.WIDTH / 2, 30);
 
             ball.move();
             ball.checkWallCollision();
@@ -53,9 +54,20 @@ public class GameEngine {
             }
 
             ball.draw(gc);
-            
-            if (ball.isOutOfBound()) {
+
+            if (brickManager.areAllBricksDestroyed()) {
                 gameStarted = false;
+                gc.setFill(Color.GREEN);
+                gc.setTextAlign(TextAlignment.CENTER);
+                gc.fillText("You Win! Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+                ball.reset();
+                brickManager.resetBricks();
+            } else if (ball.isOutOfBound()) {
+                gameStarted = false;
+                gc.setFill(Color.RED);
+                gc.setTextAlign(TextAlignment.CENTER);
+                gc.fillText("Game Over! Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+                ball.reset();
                 brickManager.resetBricks();
                 score = 0;
             }

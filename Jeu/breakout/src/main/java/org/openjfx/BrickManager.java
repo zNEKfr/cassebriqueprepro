@@ -37,8 +37,8 @@ public class BrickManager {
                 if (bricks[i][j]) {
                     double brickX = j * (GameSettings.BRICK_WIDTH + 5);
                     double brickY = i * (GameSettings.BRICK_HEIGHT + 5);
-                    if (ball.xPos + ball.size >= brickX && ball.xPos <= brickX + GameSettings.BRICK_WIDTH
-                            && ball.yPos + ball.size >= brickY && ball.yPos <= brickY + GameSettings.BRICK_HEIGHT) {
+                    if (ball.getXPos() + ball.getSize() >= brickX && ball.getXPos() <= brickX + GameSettings.BRICK_WIDTH
+                            && ball.getYPos() + ball.getSize() >= brickY && ball.getYPos() <= brickY + GameSettings.BRICK_HEIGHT) {
                         bricks[i][j] = false;
                         return true;
                     }
@@ -46,5 +46,16 @@ public class BrickManager {
             }
         }
         return false;
+    }
+
+    public boolean areAllBricksDestroyed() {
+        for (int i = 0; i < GameSettings.BRICK_ROWS; i++) {
+            for (int j = 0; j < GameSettings.BRICK_COLS; j++) {
+                if (bricks[i][j]) {
+                    return false; // Si on trouve une brique intacte, on retourne false.
+                }
+            }
+        }
+        return true; // Toutes les briques sont détruites, on retourne true.
     }
 }

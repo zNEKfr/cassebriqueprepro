@@ -1,14 +1,15 @@
+
 package org.openjfx;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
 public class Ball {
-    public double xPos = GameSettings.WIDTH / 2;
-    public double yPos = GameSettings.HEIGHT / 2;
-    private int xSpeed = 2;
-    private int ySpeed = 2;
-    public final int size = 10;
+    private double xPos = GameSettings.WIDTH / 2;
+    private double yPos = GameSettings.HEIGHT / 2;
+    private int xSpeed = GameSettings.INITIAL_X_SPEED;
+    private int ySpeed = GameSettings.INITIAL_Y_SPEED;
+    private final int size = 10;
 
     public void move() {
         xPos += xSpeed;
@@ -20,8 +21,14 @@ public class Ball {
     }
 
     public boolean checkRacketCollision(Racket racket) {
-        return yPos + size >= racket.getYPos() && xPos + size >= racket.getXPos() - racket.getWidth() / 2
-                && xPos <= racket.getXPos() + racket.getWidth() / 2;
+        if (yPos + size >= racket.getYPos() && yPos < racket.getYPos() + racket.getHeight()) {
+            if (xPos + size >= racket.getXPos() - racket.getWidth() / 2
+                && xPos <= racket.getXPos() + racket.getWidth() / 2) {
+                yPos = racket.getYPos() - size;  // Ensure the ball stays above the racket
+                return true;
+            }
+        }
+        return false;
     }
 
     public void checkWallCollision() {
@@ -46,13 +53,12 @@ public class Ball {
     public void reset() {
         xPos = GameSettings.WIDTH / 2;
         yPos = GameSettings.HEIGHT / 2;
+        xSpeed = GameSettings.INITIAL_X_SPEED;
+        ySpeed = GameSettings.INITIAL_Y_SPEED;
     }
-}
 
-
-    //Getters
-
-    /*public int getSize() {
+    // Getters and setters
+    public int getSize() {
         return size;
     }
 
@@ -61,5 +67,30 @@ public class Ball {
     }
 
     public double getYPos() {
-        return xPos;
-    }*/
+        return yPos;
+    }
+
+    public void setXPos(double xPos) {
+        this.xPos = xPos;
+    }
+
+    public void setYPos(double yPos) {
+        this.yPos = yPos;
+    }
+
+    public int getXSpeed() {
+        return xSpeed;
+    }
+
+    public void setXSpeed(int xSpeed) {
+        this.xSpeed = xSpeed;
+    }
+
+    public int getYSpeed() {
+        return ySpeed;
+    }
+
+    public void setYSpeed(int ySpeed) {
+        this.ySpeed = ySpeed;
+    }
+}
