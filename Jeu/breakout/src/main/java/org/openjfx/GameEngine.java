@@ -37,7 +37,7 @@ public class GameEngine {
         if (gameStarted) {
             gc.setFill(Color.WHITE);
             gc.setFont(Font.font(25));
-            gc.fillText("Score: " + score, GameSettings.WIDTH / 2, 30);
+            gc.fillText("Score: " + score, GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 );
 
             ball.move();
             ball.checkWallCollision();
