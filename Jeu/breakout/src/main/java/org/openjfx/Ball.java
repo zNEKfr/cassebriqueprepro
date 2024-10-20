@@ -9,7 +9,7 @@ public class Ball {
     private double yPos = GameSettings.HEIGHT / 2;
     private int xSpeed = GameSettings.INITIAL_X_SPEED;
     private int ySpeed = GameSettings.INITIAL_Y_SPEED;
-    private final int size = 10;
+    private final int size = GameSettings.BALL_SIZE;
 
     public void move() {
         xPos += xSpeed;
