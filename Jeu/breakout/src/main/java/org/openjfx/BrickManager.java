@@ -47,4 +47,22 @@ public class BrickManager {
         }
         return false;
     }
+
+
+    public boolean checkBrickCollisionblaster(Blaster blaster){
+        for (int i = 0; i < GameSettings.BRICK_ROWS; i++) {
+            for (int j = 0; j < GameSettings.BRICK_COLS; j++) {
+                if (bricks[i][j]) {
+                    double brickX = j * (GameSettings.BRICK_WIDTH + 5);
+                    double brickY = i * (GameSettings.BRICK_HEIGHT + 5);
+                    if (blaster.getPositionx() + 100 >= brickX && blaster.getPositionx() <= brickX + GameSettings.BRICK_WIDTH
+                            && blaster.getPositiony() >= brickY && blaster.getPositiony() <= brickY + GameSettings.BRICK_HEIGHT) {
+                        bricks[i][j] = false;
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
 }
