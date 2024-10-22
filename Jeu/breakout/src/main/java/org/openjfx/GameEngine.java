@@ -5,6 +5,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
+import javafx.scene.image.Image;
 
 public class GameEngine {
     private final GraphicsContext gc;
@@ -67,3 +68,4 @@ public class GameEngine {
         }
     }
 }
+

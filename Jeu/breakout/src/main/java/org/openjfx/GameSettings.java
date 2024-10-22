@@ -7,4 +7,5 @@ public class GameSettings {
     public static final int BRICK_COLS = 12;
     public static final double BRICK_WIDTH = 80;
     public static final double BRICK_HEIGHT = 20;
-}
+} 
+

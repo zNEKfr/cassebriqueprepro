@@ -1,12 +1,16 @@
 package org.openjfx;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
 public class BrickManager {
     private final boolean[][] bricks = new boolean[GameSettings.BRICK_ROWS][GameSettings.BRICK_COLS];
+    private Image brickTexture;
 
     public BrickManager() {
+        // Charger la texture depuis le dossier de ressources si elle existe
+        brickTexture = new Image(getClass().getResourceAsStream("/org/openjfx/brick1.png"));
         resetBricks();
     }
 
@@ -24,8 +28,8 @@ public class BrickManager {
                 if (bricks[i][j]) {
                     double brickX = j * (GameSettings.BRICK_WIDTH + 5);
                     double brickY = i * (GameSettings.BRICK_HEIGHT + 5);
-                    gc.setFill(Color.BLUE);
-                    gc.fillRect(brickX, brickY, GameSettings.BRICK_WIDTH, GameSettings.BRICK_HEIGHT);
+                    // Dessiner la texture de la brique
+                    gc.drawImage(brickTexture, brickX, brickY, GameSettings.BRICK_WIDTH, GameSettings.BRICK_HEIGHT);
                 }
             }
         }
