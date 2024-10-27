@@ -12,6 +12,7 @@ public class GameEngine {
     private final Racket racket;
     private final BrickManager brickManager;
     private boolean gameStarted = false;
+    private boolean firstGame = true;
     private int score = 0;
 
     public GameEngine(Canvas canvas) {
@@ -26,6 +27,9 @@ public class GameEngine {
     }
 
     public void startGame() {
+        if (firstGame) {
+            firstGame = false; 
+        }
         gameStarted = true;
     }
 
@@ -62,8 +66,13 @@ public class GameEngine {
         } else {
             gc.setStroke(Color.YELLOW);
             gc.setTextAlign(TextAlignment.CENTER);
-            gc.strokeText("Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-            ball.reset();
+            gc.setFont(Font.font(25));
+            if(firstGame){
+                gc.strokeText("Click to Start", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+            } else {
+                gc.strokeText("Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+            }
+                ball.reset();
         }
     }
 }

@@ -30,3 +30,4 @@ public class Racket {
         gc.fillRect(xPos - width / 2, yPos - height / 2, width, height);
     }
 }
+
