@@ -18,13 +18,13 @@ public class BrickManager {
         }
     }
 
-    public void drawBricks(GraphicsContext gc) {
+    public void drawBricks(GraphicsContext gc, Boolean isDarkMode) {
         for (int i = 0; i < GameSettings.BRICK_ROWS; i++) {
             for (int j = 0; j < GameSettings.BRICK_COLS; j++) {
                 if (bricks[i][j]) {
                     double brickX = j * (GameSettings.BRICK_WIDTH + 5);
                     double brickY = i * (GameSettings.BRICK_HEIGHT + 5);
-                    gc.setFill(Color.BLUE);
+                    gc.setFill(Color.web("#2f3e06"));//modification couleur
                     gc.fillRect(brickX, brickY, GameSettings.BRICK_WIDTH, GameSettings.BRICK_HEIGHT);
                 }
             }

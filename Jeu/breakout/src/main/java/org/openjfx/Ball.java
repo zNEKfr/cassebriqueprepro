@@ -6,8 +6,8 @@ import javafx.scene.paint.Color;
 public class Ball {
     public double xPos = GameSettings.WIDTH / 2;
     public double yPos = GameSettings.HEIGHT / 2;
-    private double xSpeed = 1.8;
-    private double ySpeed = 1.8;
+    private double xSpeed = 3;
+    private double ySpeed = 3;
     public final int size = 10;
 
     public void move() {
@@ -38,8 +38,8 @@ public class Ball {
         return yPos > GameSettings.HEIGHT;
     }
 
-    public void draw(GraphicsContext gc) {
-        gc.setFill(Color.WHITE);
+    public void draw(GraphicsContext gc, Boolean isDarkMode) {
+        gc.setFill(isDarkMode ? Color.WHITE : Color.BLACK);
         gc.fillOval(xPos, yPos, size, size);
     }
 

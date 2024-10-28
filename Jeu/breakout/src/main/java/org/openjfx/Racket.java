@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 public class Racket {
     private double xPos = GameSettings.WIDTH / 2;
     private final double yPos = GameSettings.HEIGHT - 40;
-    private final int width = 50;
+    private final int width = 80;
     private final int height = 10;
 
     public void setXPos(double xPos) {
@@ -25,8 +25,8 @@ public class Racket {
         return width;
     }
 
-    public void draw(GraphicsContext gc) {
-        gc.setFill(Color.WHITE);
+    public void draw(GraphicsContext gc, Boolean isDarkMode) {
+        gc.setFill(isDarkMode ? Color.WHITE : Color.BLACK);
         gc.fillRect(xPos - width / 2, yPos - height / 2, width, height);
     }
 }
