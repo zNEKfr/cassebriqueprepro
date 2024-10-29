@@ -18,8 +18,9 @@ public class GameEngine {
     private final BrickManager brickManager;
     private boolean gameStarted = false;
     private int score = 0;
-    private boolean isBlasterActive = true;
-    Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(5), e -> deactivateBlasterBonus()));
+    
+    
+    
 
     public GameEngine(Canvas canvas) {
         this.gc = canvas.getGraphicsContext2D();
@@ -29,8 +30,6 @@ public class GameEngine {
         String basePath = "/Images/Blasterimage2/";
         blaster=new Blaster(basePath);
         
-        
-        
     }
     
         
@@ -39,36 +38,49 @@ public class GameEngine {
         blaster.setPositionx(x);
     }
 
-    public void setBlasterpositiony(int y ){
+    /*public void setBlasterpositiony(int y ){
         blaster.setPositiony(y);
     }
    
 
+    
+
+    public boolean getblasterbonus(){
+        return isBlasterActive;
+    }
+    public void setblasterbonus(boolean a){
+        this.isBlasterActive=a;
+    }
+    public void activerblaster(){
+        this.isBlasterActive=true;
+        Timeline blasterTimeline = new Timeline(new KeyFrame(Duration.seconds(blaster.getTemps()), e -> desactiverblaster()));
+        blasterTimeline.setCycleCount(1);  // Ne se répète pas
+        blasterTimeline.play();
+    }
+    public void desactiverblaster(){
+        this.isBlasterActive=false;
+    }*/
+
     public void startGame() {
         gameStarted = true;
-    }
-    public void deactivateBlasterBonus() {
-        this.isBlasterActive = false;
-        ball.reset();
         
     }
-   
-
     public void run() {
+        
+        
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
         racket.draw(gc);
         brickManager.drawBricks(gc);
+        
         if (gameStarted) {
-            
-            
+           
             gc.setFill(Color.WHITE);
             gc.setFont(Font.font(25));
             gc.fillText("Score: " + score, GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-            if(!isBlasterActive){
+            if(!blaster.getblasterbonus()){
                 ball.move();
                 ball.checkWallCollision();
-                
 
                 if (ball.checkRacketCollision(racket)) {
                     ball.reverseYSpeed();
@@ -87,7 +99,9 @@ public class GameEngine {
                     score = 0;
                 }
             }
-            if(isBlasterActive){
+            if(blaster.getblasterbonus()){
+                blaster.activerblaster();
+                
                 if(brickManager.checkBrickCollisionblaster(blaster)){
                     score+=10;
                     blaster.reset(GameSettings.HEIGHT-170);
@@ -98,9 +112,7 @@ public class GameEngine {
                 if (blaster.isOutOfBound()) {
                     blaster.reset(GameSettings.HEIGHT-170); // Réinitialiser le blaster si hors des limites
                 }
-                blaster.draw(gc);
-                this.timeline.setCycleCount(1);
-                this.timeline.play();
+                blaster.draw(gc);           
             }
         } 
         else {
@@ -108,6 +120,9 @@ public class GameEngine {
             gc.setTextAlign(TextAlignment.CENTER);
             gc.strokeText("Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
             ball.reset();
+            blaster.reset(GameSettings.HEIGHT-170);
+            blaster.activerblaster();
+           
         }
     }
 }

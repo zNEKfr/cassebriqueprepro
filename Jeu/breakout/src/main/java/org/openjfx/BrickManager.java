@@ -55,8 +55,8 @@ public class BrickManager {
                 if (bricks[i][j]) {
                     double brickX = j * (GameSettings.BRICK_WIDTH + 5);
                     double brickY = i * (GameSettings.BRICK_HEIGHT + 5);
-                    if (blaster.getPositionx() + 100 >= brickX && blaster.getPositionx() <= brickX + GameSettings.BRICK_WIDTH
-                            && blaster.getPositiony() >= brickY && blaster.getPositiony() <= brickY + GameSettings.BRICK_HEIGHT) {
+                    if ( blaster.getPositionx()+100>= brickX && blaster.getPositionx() <= brickX + GameSettings.BRICK_WIDTH-50
+                    && blaster.getPositiony() >= brickY && blaster.getPositiony() <= brickY + GameSettings.BRICK_HEIGHT) {
                         bricks[i][j] = false;
                         return true;
                     }

@@ -1,20 +1,47 @@
 package org.openjfx;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.util.Duration;
 
 
 public class Blaster {
     private ImageViewBlaster imageViewBlaster;
     private double ySpeed;
     private double xPos = GameSettings.WIDTH / 2;
+    private int temps=10;
+    private boolean isBlasterActive=true;
+    Timeline blasterTimeline = new Timeline(new KeyFrame(Duration.seconds(this.getTemps()), e -> desactiverblaster()));
+
+    public boolean getblasterbonus(){
+        return isBlasterActive;
+    }
+    public void onblasterbonus(){
+        this.isBlasterActive=true;
+    }
+    public void offblasterbonus(){
+        this.isBlasterActive=false;
+    }
+    
+    public void activerblaster(){
+        onblasterbonus();
+        blasterTimeline.setCycleCount(1);  // Ne se répète pas
+        blasterTimeline.play();
+    }
+    public void desactiverblaster(){
+        this.isBlasterActive=false;
+        blasterTimeline.pause();
+        
+    }
 
     public Blaster(String SourcePaths) {
         imageViewBlaster = new ImageViewBlaster(SourcePaths);
-        this.ySpeed = 7; // Définir une vitesse de mouvement vers le haut
+        this.ySpeed = 7; // vitesse du laser
     }
 
     public void move() {
-        imageViewBlaster.setY(imageViewBlaster.getY() - ySpeed); // Déplacer le blaster vers le haut
-        imageViewBlaster.update(); // Mettre à jour l'image affichée
+        imageViewBlaster.setY(imageViewBlaster.getY() - ySpeed); // déplacement du blaster vers le haut
+        imageViewBlaster.update(); // mise à jour de l'image
     }
 
     public void draw(GraphicsContext gc) {
@@ -41,4 +68,14 @@ public class Blaster {
     public double getPositiony(){
         return imageViewBlaster.getY();
     }
+
+    public int getTemps(){
+        return this.temps;
+    } 
+
+    
+
+   
+
+   
 }
