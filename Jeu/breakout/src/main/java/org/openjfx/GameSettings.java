@@ -3,8 +3,8 @@ package org.openjfx;
 public class GameSettings {
     public static final int WIDTH = 1015;
     public static final int HEIGHT = 768;
-    public static final int BRICK_ROWS = 8;
-    public static final int BRICK_COLS = 12;
+    public static final int BRICK_ROWS = 1;
+    public static final int BRICK_COLS = 1;
     public static final double BRICK_WIDTH = 80;
     public static final double BRICK_HEIGHT = 20;
 

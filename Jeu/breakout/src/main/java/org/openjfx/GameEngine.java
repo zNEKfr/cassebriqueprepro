@@ -6,7 +6,6 @@ import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
-
 public class GameEngine {
     private final GraphicsContext gc;
     private final Ball ball;
@@ -26,7 +25,6 @@ public class GameEngine {
         this.isDarkMode=isDarkMode;
         this.toggleThemeButton=toggleThemeButton;
     }
-
     public void setRacketPosition(double x) {
         double halfWidth = racket.getWidth() / 2;
         // Vérification des limites gauche et droite
@@ -52,7 +50,6 @@ public class GameEngine {
     public void run() {
         Color backgroundColor = isDarkMode ? Color.BLACK : Color.WHITE;//ajustement en fonction du mode
         Color textColor = isDarkMode ? Color.WHITE : Color.BLACK;//ajustement en fonction du mode
-
         gc.setFill(backgroundColor);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
 
@@ -72,12 +69,12 @@ public class GameEngine {
             }
 
             if (brickManager.checkBrickCollision(ball)) {
+                Audio.playSound("/org/openjfx/audio/casse.wav");
                 ball.reverseYSpeed();
                 score += 1;//incrémentation du score de 1
             }
 
             ball.draw(gc,isDarkMode);
-            
             if (ball.isOutOfBound()) {
                 gameStarted = false;
                 brickManager.resetBricks();
@@ -91,7 +88,7 @@ public class GameEngine {
             if(firstGame){
                 gc.strokeText("Click to Start", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
             } else {
-                gc.strokeText("Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);//affichage différent entre la 1ère et les autres parties
+                    gc.strokeText("Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);//affichage différent entre la 1ère et les autres parties
             }
                 ball.reset();
         }
