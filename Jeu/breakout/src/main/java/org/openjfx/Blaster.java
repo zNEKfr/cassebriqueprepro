@@ -9,7 +9,7 @@ public class Blaster {
     private ImageViewBlaster imageViewBlaster;
     private double ySpeed;
     private double xPos = GameSettings.WIDTH / 2;
-    private int temps=10;
+    private int temps=3;
     private boolean isBlasterActive=true;
     Timeline blasterTimeline = new Timeline(new KeyFrame(Duration.seconds(this.getTemps()), e -> desactiverblaster()));
 

@@ -25,6 +25,10 @@ public class Racket {
         return width;
     }
 
+    public int getHeight(){
+        return height;
+    }
+
     public void draw(GraphicsContext gc) {
         gc.setFill(Color.WHITE);
         gc.fillRect(xPos - width / 2, yPos - height / 2, width, height);
