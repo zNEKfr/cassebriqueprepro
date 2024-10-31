@@ -15,3 +15,13 @@ javafx {
 application {
     mainClass = 'org.openjfx.BreakOut'
 }
+sourceSets {
+    main {
+        resources {
+            srcDir 'src/main/resources'  // Dossier des ressources comme les images
+        }
+    }
+}
+tasks.withType(ProcessResources) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
