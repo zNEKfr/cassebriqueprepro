@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 public class Racket {
     private double xPos = GameSettings.WIDTH / 2;
     private final double yPos = GameSettings.HEIGHT - 40;
-    private final int width = 50;
+    private final int width = 550;
     private final int height = 10;
 
     public void setXPos(double xPos) {
