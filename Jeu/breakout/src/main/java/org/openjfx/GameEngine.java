@@ -48,6 +48,7 @@ public class GameEngine {
             }
 
             if (brickManager.checkBrickCollision(ball)) {
+                Audio.playSound("/org/openjfx/audio/casse.wav");
                 ball.reverseYSpeed();
                 score += 10;
             }
