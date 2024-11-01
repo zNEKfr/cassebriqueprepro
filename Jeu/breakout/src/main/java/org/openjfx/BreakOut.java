@@ -49,6 +49,7 @@ public class BreakOut extends Application {
 
         stage.setTitle("Breakout");
         stage.setScene(new Scene(root, GameSettings.WIDTH, GameSettings.HEIGHT));
+        stage.setResizable(false);
         stage.show();
 
         tl.play();
