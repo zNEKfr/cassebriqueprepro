@@ -47,9 +47,8 @@ public class BreakOut extends Application {
         Pane root = new Pane();//méthode la + flexible pour positionner précisement
         root.getChildren().addAll(canvas, toggleThemeButton);
 
-        stage.setTitle("LNS");
+        stage.setTitle("Breakout");
         stage.setScene(new Scene(root, GameSettings.WIDTH, GameSettings.HEIGHT));
-        stage.setResizable(false);
         stage.show();
 
         tl.play();
