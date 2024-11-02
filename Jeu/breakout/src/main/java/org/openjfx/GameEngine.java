@@ -56,7 +56,7 @@ public class GameEngine {
 
         // Vérifier la collision de la balle avec la raquette.
         if (ball.checkRacketCollision(racket)) {
-            ball.reverseYSpeed();
+            
         }
 
         // Vérifier la collision de la balle avec les briques.
@@ -69,6 +69,7 @@ public class GameEngine {
         for (Bonus bonus : brickManager.getBonuses()) {
             if (bonus.checkRacketCollision(racket)) {
                 System.out.println("Bonus attrapé !");
+                
                 brickManager.getBonuses().remove(bonus);
                 break;
             }

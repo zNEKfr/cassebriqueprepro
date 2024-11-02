@@ -1,93 +1,79 @@
 package org.openjfx;
 
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import javafx.scene.canvas.GraphicsContext;
 
 public class BrickManager {
-    private final boolean[][] bricks = new boolean[GameSettings.BRICK_ROWS][GameSettings.BRICK_COLS];
-    private final List<Bonus> bonuses = new ArrayList<>();
+    private final List<Brick> bricks = new ArrayList<>();
+    private final List<Bonus> bonuses = new ArrayList<>(); // Liste des bonus actifs
     private final Random random = new Random();
 
     public BrickManager() {
-        resetBricks();
+        resetBricks(); // Initialisation des briques au début
     }
 
+    // Réinitialise les briques et les bonus
     public void resetBricks() {
-        for (int i = 0; i < GameSettings.BRICK_ROWS; i++) {
-            for (int j = 0; j < GameSettings.BRICK_COLS; j++) {
-                bricks[i][j] = true;
+        bricks.clear();
+        bonuses.clear(); // Vider les bonus existants
+        int rows = GameSettings.BRICK_ROWS;
+        int cols = GameSettings.BRICK_COLS;
+        int brickWidth = (int) GameSettings.BRICK_WIDTH;
+        int brickHeight = (int) GameSettings.BRICK_HEIGHT;
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                int health = (int) (Math.random() * 3) + 1; // Attribue entre 1 et 3 points de vie
+                Brick brick = new Brick(j * (brickWidth + 5), i * (brickHeight + 5), brickWidth, brickHeight, health);
+                bricks.add(brick);
             }
         }
-        bonuses.clear();
-    }
-    public boolean areAllBricksDestroyed() {
-        for (int i = 0; i < GameSettings.BRICK_ROWS; i++) {
-            for (int j = 0; j < GameSettings.BRICK_COLS; j++) {
-                if (bricks[i][j]) {
-                    return false; // Si on trouve une brique intacte, on retourne false.
-                }
-            }
-        }
-        return true; // Toutes les briques sont détruites, on retourne true.
     }
 
     public void drawBricks(GraphicsContext gc) {
-        for (int i = 0; i < GameSettings.BRICK_ROWS; i++) {
-            for (int j = 0; j < GameSettings.BRICK_COLS; j++) {
-                if (bricks[i][j]) {
-                    double brickX = j * (GameSettings.BRICK_WIDTH + 5);
-                    double brickY = i * (GameSettings.BRICK_HEIGHT + 5);
-                    gc.setFill(Color.BLUE);
-                    gc.fillRect(brickX, brickY, GameSettings.BRICK_WIDTH, GameSettings.BRICK_HEIGHT);
-                }
-            }
+        for (Brick brick : bricks) {
+            brick.draw(gc);
         }
-
-        // Dessiner tous les bonus
         for (Bonus bonus : bonuses) {
-            bonus.draw(gc);
+            bonus.draw(gc); // Dessiner chaque bonus
         }
     }
 
     public boolean checkBrickCollision(Ball ball) {
-        for (int i = 0; i < GameSettings.BRICK_ROWS; i++) {
-            for (int j = 0; j < GameSettings.BRICK_COLS; j++) {
-                if (bricks[i][j]) {
-                    double brickX = j * (GameSettings.BRICK_WIDTH + 5);
-                    double brickY = i * (GameSettings.BRICK_HEIGHT + 5);
-                    if (ball.getXPos() + ball.getSize() >= brickX && ball.getXPos() <= brickX + GameSettings.BRICK_WIDTH
-                            && ball.getYPos() + ball.getSize() >= brickY && ball.getYPos() <= brickY + GameSettings.BRICK_HEIGHT) {
-                        bricks[i][j] = false;
+        for (Brick brick : bricks) {
+            if (!brick.isDestroyed() && brick.checkCollision(ball)) {
+                brick.hit();
+                if (brick.isDestroyed()) {
+                    bricks.remove(brick);
 
-                        // Générer un bonus avec une chance sur 5
-                        if (random.nextInt(5) == 0) {
-                            bonuses.add(new Bonus(brickX + GameSettings.BRICK_WIDTH / 2, brickY + GameSettings.BRICK_HEIGHT));
-                        }
-
-                        return true;
+                    // Génération de bonus aléatoire
+                    if (random.nextInt(5) == 0) { // 20% de chance de générer un bonus
+                        Bonus bonus = new Bonus(brick.getX() + GameSettings.BRICK_WIDTH / 2, brick.getY() + GameSettings.BRICK_HEIGHT);
+                        bonuses.add(bonus);
                     }
                 }
+                return true;
             }
         }
         return false;
     }
 
+    // Déplace les bonus vers le bas
     public void moveBonuses() {
         for (Bonus bonus : bonuses) {
             bonus.move();
         }
-
-        // Supprimer les bonus qui sortent de l'écran
-        bonuses.removeIf(bonus -> bonus.getYPos() > GameSettings.HEIGHT);
+        bonuses.removeIf(Bonus::isOutOfScreen); // Supprime les bonus qui sortent de l'écran
     }
 
+    // Retourne la liste des bonus actifs
     public List<Bonus> getBonuses() {
         return bonuses;
     }
 
-   
-
+    public boolean areAllBricksDestroyed() {
+        return bricks.stream().allMatch(Brick::isDestroyed);
+    }
 }
