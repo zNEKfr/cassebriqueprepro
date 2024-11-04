@@ -40,7 +40,7 @@ public class BrickManager {
     }
 
     // Méthode pour gérer les collisions entre la balle et les briques
-    public boolean checkBrickCollision(Ball ball) {
+    public int checkBrickCollision(Ball ball) {
         for (int i = 0; i < GameSettings.BRICK_ROWS; i++) {
             for (int j = 0; j < GameSettings.BRICK_COLS; j++) {
                 Brick brick = bricks[i][j];
@@ -53,13 +53,15 @@ public class BrickManager {
                             && ball.yPos + ball.size >= brickY && ball.yPos <= brickY + GameSettings.BRICK_HEIGHT) {
 
                         brick.hit();  // Diminue le nombre de coups restants pour cette brique
-                        
-                        // Retourne true pour indiquer qu'une collision a eu lieu
-                        return true;
+                        if(brick.isDestroyed()){
+                            return 0;
+                        }else{
+                            return 1;
+                        }
                     }
                 }
             }
         }
-        return false;
+        return 2;
     }
 }

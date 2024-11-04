@@ -48,9 +48,11 @@ public class GameEngine {
                 ball.reverseYSpeed();
             }
 
-            if (brickManager.checkBrickCollision(ball)) {
+            if (brickManager.checkBrickCollision(ball)==0) {
                 ball.reverseYSpeed();
                 score += 10;
+            }else if(brickManager.checkBrickCollision(ball)==1){
+                ball.reverseYSpeed();
             }
 
             ball.draw(gc);
