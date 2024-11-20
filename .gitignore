@@ -1,2 +1,6 @@
+# Ignorer les fichiers générés
+**/.DS_Store
 **/.gradle/
+**/build/
 **/*.lock
+**/*.bin
