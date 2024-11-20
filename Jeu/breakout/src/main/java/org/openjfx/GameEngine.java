@@ -90,93 +90,23 @@ public class GameEngine {
                 
                 
 
-                if (ball.checkRacketCollision(racket)) {
-                    ball.reverseYSpeed();
-                }
+        // Vérifier la collision de la balle avec la raquette.
+        if (ball.checkRacketCollision(racket)) {
+            
+        }
 
                 if (brickManager.checkBrickCollision(ball)) {
                  ball.reverseYSpeed();
                  score += 10;
                 }
 
-                ball.draw(gc);
-            
-                if (ball.isOutOfBound()) {
-                    gameStarted = false;
-                    brickManager.resetBricks();
-                    score = 0;
-                }
-            }
-            if(blaster.getblasterbonus()){
-                blaster.activerblaster();
+        // Vérifier les collisions des bonus avec la raquette.
+        for (Bonus bonus : brickManager.getBonuses()) {
+            if (bonus.checkRacketCollision(racket)) {
+                System.out.println("Bonus attrapé !");
                 
-                if(brickManager.checkBrickCollisionblaster(blaster)){
-                    score+=10;
-                    blaster.reset(GameSettings.HEIGHT-170);
-                }
-
-
-                blaster.move(); // Déplacez simplement le blaster vers le haut
-                if (blaster.isOutOfBound()) {
-                    blaster.reset(GameSettings.HEIGHT-170); // Réinitialiser le blaster si hors des limites
-                }
-                blaster.draw(gc);   
-                
-                
-                ball.move();
-                ball.checkWallCollision();
-                 // Dessiner les briques et les bonus.
-                
-                
-                
-
-                if (ball.checkRacketCollision(racket)) {
-                    ball.reverseYSpeed();
-                }
-
-                if (brickManager.checkBrickCollision(ball)) {
-                 ball.reverseYSpeed();
-                 score += 10;
-                }
-
-                ball.draw(gc);
-            
-                if (ball.isOutOfBound()) {
-                    gameStarted = false;
-                    brickManager.resetBricks();
-                    score = 0;
-                }
-            }
-
-            for (Bonus bonus : brickManager.getBonuses()) {
-                if (bonus.checkRacketCollision(racket)) {
-                    System.out.println("Bonus attrapé !");
-                    brickManager.getBonuses().remove(bonus);
-                    blaster.activerblaster();
-                    break;
-                }
-            }
-
-
-
-        
-            if (brickManager.areAllBricksDestroyed()) {
-                gameStarted = false;
-                gc.setFill(Color.GREEN);
-                gc.setTextAlign(TextAlignment.CENTER);
-                gc.fillText("You Win! Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-                ball.reset();
-                brickManager.resetBricks();
-            } 
-            // Vérifier si la balle est sortie de l'écran.
-            else if (ball.isOutOfBound()) {
-                gameStarted = false;
-                gc.setFill(Color.RED);
-                gc.setTextAlign(TextAlignment.CENTER);
-                gc.fillText("Game Over! Click to Restart", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-                ball.reset();
-                brickManager.resetBricks();
-                score = 0;
+                brickManager.getBonuses().remove(bonus);
+                break;
             }
         }
        

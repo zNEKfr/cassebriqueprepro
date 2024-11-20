@@ -5,10 +5,10 @@ public class GameSettings {
     public static final int WIDTH = 1024;
     public static final int HEIGHT = 768;
     //Nombre brique et taille brique
-    public static final int BRICK_ROWS = 5;
+    public static final int BRICK_ROWS = 4;
     public static final int BRICK_COLS = 12;
-    public static final double BRICK_WIDTH = 80;
-    public static final double BRICK_HEIGHT = 20;
+    public static final double BRICK_WIDTH = 90;
+    public static final double BRICK_HEIGHT = 40;
     //Balle
     public static final int BALL_SIZE=10;
     public static final int INITIAL_X_SPEED = 5;
