@@ -1,128 +1,181 @@
-
 package org.openjfx;
 
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
-import javafx.util.Duration;
-
-
 
 public class GameEngine {
     private final GraphicsContext gc;
     private final Ball ball;
     private final Racket racket;
-    private Blaster blaster;
     private final BrickManager brickManager;
+
     private boolean gameStarted = false;
+    private boolean gamePaused = false; // Pause spécifique pour niveaux terminés
+    private boolean paused = false; // Nouveau : pause générale
     private int score = 0;
-    
-    
-    
+    private int currentLevel = 1;
+    private final int maxLevels = 2;
 
     public GameEngine(Canvas canvas) {
         this.gc = canvas.getGraphicsContext2D();
         this.ball = new Ball();
         this.racket = new Racket();
         this.brickManager = new BrickManager();
-        String basePath = "/Images/Blasterimage2/";
-        blaster=new Blaster(basePath);
-        
     }
-    
-        
+
     public void setRacketPosition(double x) {
-        racket.setXPos(x);
-        blaster.setPositionx(x);
+        if (!paused && !gamePaused) {
+            racket.setXPos(x);
+        }
     }
 
-    /*public void setBlasterpositiony(int y ){
-        blaster.setPositiony(y);
+    public void handleUserInput(String input) {
+        if (gamePaused) {
+            switch (input) {
+                case "next":
+                    currentLevel++;
+                    if (currentLevel > maxLevels) {
+                        gameStarted = false;
+                    } else {
+                        loadLevel();
+                    }
+                    gamePaused = false;
+                    break;
+                case "retry":
+                    loadLevel();
+                    gamePaused = false;
+                    break;
+                case "quit":
+                    System.exit(0);
+                    break;
+            }
+        }
+        if ("pause".equals(input)) {
+            paused = !paused; // Active ou désactive la pause
+        }
     }
-   
-
-    
-
-    public boolean getblasterbonus(){
-        return isBlasterActive;
-    }
-    public void setblasterbonus(boolean a){
-        this.isBlasterActive=a;
-    }
-    public void activerblaster(){
-        this.isBlasterActive=true;
-        Timeline blasterTimeline = new Timeline(new KeyFrame(Duration.seconds(blaster.getTemps()), e -> desactiverblaster()));
-        blasterTimeline.setCycleCount(1);  // Ne se répète pas
-        blasterTimeline.play();
-    }
-    public void desactiverblaster(){
-        this.isBlasterActive=false;
-    }*/
 
     public void startGame() {
         gameStarted = true;
-        
+        gamePaused = false;
+        paused = false;
+        resetGame();
     }
-    public void run() {
 
-        
-        
+    public void run() {
+        if (!gameStarted) {
+            renderStartScreen();
+            return;
+        }
+
+        if (paused) {
+            renderPauseScreenGeneral(); // Rendu spécifique pour la pause générale
+            return;
+        }
+
+        if (gamePaused) {
+            renderPauseScreen(); // Rendu spécifique pour les options après un niveau
+            return;
+        }
+
+        updateGameLogic();
+        renderScene();
+    }
+
+    private void resetGame() {
+        score = 0;
+        currentLevel = 1;
+        loadLevel();
+        ball.reset();
+    }
+
+    private void loadLevel() {
+        brickManager.resetBricks(currentLevel);
+        ball.reset();
+    }
+
+    private void updateGameLogic() {
+        ball.move();
+        ball.checkWallCollision();
+
+        handleBallCollisions();
+        handleBrickCollisions();
+        handleLevelProgression();
+    }
+
+    private void handleBallCollisions() {
+        if (ball.checkRacketCollision(racket)) {
+            score += 5;
+        }
+
+        if (ball.isOutOfBound()) {
+            gameStarted = false;
+        }
+    }
+
+    private void handleBrickCollisions() {
+        if (brickManager.checkBrickCollision(ball)) {
+            ball.reverseYSpeed();
+            score += 10;
+        }
+    }
+
+    private void handleLevelProgression() {
+        if (brickManager.areAllBricksDestroyed()) {
+            gamePaused = true;
+        }
+    }
+
+    private void renderScene() {
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
+
         racket.draw(gc);
+        ball.draw(gc);
         brickManager.drawBricks(gc);
-        brickManager.moveBonuses();
-        
-        if (gameStarted) {
-           
-            gc.setFill(Color.WHITE);
-            gc.setFont(Font.font(25));
-            gc.fillText("Score: " + score, GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-            if(!blaster.getblasterbonus()){
-                ball.move();
-                ball.checkWallCollision();
-                 // Dessiner les briques et les bonus.
-                
-                
-                
 
-        // Vérifier la collision de la balle avec la raquette.
-        if (ball.checkRacketCollision(racket)) {
-            
-        }
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font(25));
+        gc.setTextAlign(TextAlignment.LEFT);
+        gc.fillText("Score: " + score, 20, 30);
+        gc.fillText("Niveau: " + currentLevel, GameSettings.WIDTH - 150, 30);
+    }
 
-                if (brickManager.checkBrickCollision(ball)) {
-                 ball.reverseYSpeed();
-                 score += 10;
-                }
+    private void renderStartScreen() {
+        gc.setFill(Color.BLACK);
+        gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
 
-        // Vérifier les collisions des bonus avec la raquette.
-        for (Bonus bonus : brickManager.getBonuses()) {
-            if (bonus.checkRacketCollision(racket)) {
-                System.out.println("Bonus attrapé !");
-                
-                brickManager.getBonuses().remove(bonus);
-                break;
-            }
-        }
-       
-        
-        
-        else {
-            gc.setStroke(Color.YELLOW);
-            gc.setTextAlign(TextAlignment.CENTER);
-            gc.strokeText("Click to Start", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-            ball.reset();
-            blaster.reset(GameSettings.HEIGHT-170);
-            blaster.desactiverblaster();
-            }
-        
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font(25));
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText("Cliquez pour démarrer", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+    }
+
+    private void renderPauseScreen() {
+        gc.setFill(Color.BLACK);
+        gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
+
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font(25));
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText("Niveau terminé !", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 3);
+        gc.fillText("Appuyez sur :", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+        gc.fillText("[N] pour le niveau suivant", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 30);
+        gc.fillText("[R] pour recommencer", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 60);
+        gc.fillText("[Q] pour quitter", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 90);
+    }
+
+    private void renderPauseScreenGeneral() {
+        gc.setFill(Color.BLACK);
+        gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
+
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font(25));
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText("Jeu en pause", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+        gc.fillText("Appuyez sur [P] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
     }
 }
-           
-
-   

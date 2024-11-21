@@ -1,0 +1,29 @@
+package org.openjfx;
+
+public class Level {
+    // Matrices représentant les niveaux
+    private static final int[][] LEVEL_1 = {
+        {1, 1, 1, 0, 0, 2, 2, 0, 0, 1, 1, 1},
+        {1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1},
+        {0, 0, 3, 0, 1, 1, 1, 0, 3, 0, 0, 0},
+        {2, 2, 0, 0, 0, 3, 3, 0, 0, 0, 2, 2}
+    };
+
+    private static final int[][] LEVEL_2 = {
+        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2},
+        {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3}
+    };
+
+    public static int[][] getLevel(int levelNumber) {
+        switch (levelNumber) {
+            case 1:
+                return LEVEL_1;
+            case 2:
+                return LEVEL_2;
+            default:
+                throw new IllegalArgumentException("Niveau non défini : " + levelNumber);
+        }
+    }
+}
