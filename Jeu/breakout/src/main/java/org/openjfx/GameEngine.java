@@ -1,5 +1,8 @@
 package org.openjfx;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -8,8 +11,8 @@ import javafx.scene.text.TextAlignment;
 
 public class GameEngine {
     private final GraphicsContext gc;
-    private final Ball ball;
-    private final Racket racket;
+    private Ball ball;
+    private Racket racket;
     private final BrickManager brickManager;
 
     private boolean gameStarted = false;
@@ -35,7 +38,7 @@ public class GameEngine {
     public void handleUserInput(String input) {
         if (gamePaused) {
             switch (input) {
-                case "next":
+                case "next" -> {
                     currentLevel++;
                     if (currentLevel > maxLevels) {
                         gameStarted = false;
@@ -43,14 +46,12 @@ public class GameEngine {
                         loadLevel();
                     }
                     gamePaused = false;
-                    break;
-                case "retry":
+                }
+                case "retry" -> {
                     loadLevel();
                     gamePaused = false;
-                    break;
-                case "quit":
-                    System.exit(0);
-                    break;
+                }
+                case "quit" -> System.exit(0);
             }
         }
         if ("pause".equals(input)) {
@@ -97,10 +98,14 @@ public class GameEngine {
         ball.reset();
     }
 
+    public boolean isGameStarted() {
+        return gameStarted;
+    } 
+
     private void updateGameLogic() {
         ball.move();
         ball.checkWallCollision();
-
+        handleBonusCollisions();
         handleBallCollisions();
         handleBrickCollisions();
         handleLevelProgression();
@@ -177,5 +182,36 @@ public class GameEngine {
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Jeu en pause", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
         gc.fillText("Appuyez sur [P] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
+    }
+
+    private void handleBonusCollisions() {
+    List<Bonus> toRemove = new ArrayList<>();
+    for (Bonus bonus : brickManager.getBonuses()) {
+        bonus.move();
+        if (bonus.checkRacketCollision(racket)) {
+            bonus.applyEffect(this); // Applique l'effet spécifique
+            toRemove.add(bonus);
+        } else if (bonus.isOutOfBound()) {
+            toRemove.add(bonus);
+        }
+    }
+    brickManager.getBonuses().removeAll(toRemove);
+}
+
+
+    public Ball getBall() {
+        return ball;
+    }
+
+    public void setBall(Ball ball) {
+        this.ball = ball;
+    }
+
+    public Racket getRacket() {
+        return racket;
+    }
+
+    public void setRacket(Racket racket) {
+        this.racket = racket;
     }
 }

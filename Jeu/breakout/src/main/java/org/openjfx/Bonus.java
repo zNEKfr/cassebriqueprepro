@@ -1,42 +1,51 @@
 package org.openjfx;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
-public class Bonus {
-    private double xPos;
-    private double yPos;
-    private double size = GameSettings.BONUS_SIZE;
-    private double speed = GameSettings.BONUS_SPEED;
+public abstract class Bonus {
+    protected double x, y;
+    protected int width = GameSettings.BONUS_SIZE;
+    protected int height = GameSettings.BONUS_SIZE;
+    protected final int speed = GameSettings.BONUS_SPEED;
 
     public Bonus(double x, double y) {
-        this.xPos = x;
-        this.yPos = y;
+        this.x = x;
+        this.y = y;
     }
 
     public void move() {
-        yPos += speed;
+        y += speed;
     }
 
-    public void draw(GraphicsContext gc) {
-        gc.setFill(Color.YELLOW);
-        gc.fillOval(xPos, yPos, size, size);
+    public boolean isOutOfBound() {
+        return y > GameSettings.HEIGHT;
     }
 
     public boolean checkRacketCollision(Racket racket) {
-        return CollisionUtils.isColliding(
-            xPos, yPos, size, size,
-            racket.getXPos() - racket.getWidth() / 2, racket.getYPos(), racket.getWidth(), racket.getHeight()
-        );
+        return CollisionUtils.isColliding(x, y, width, height, 
+                racket.getXPos() - racket.getWidth() / 2, 
+                racket.getYPos() - racket.getHeight() / 2, 
+                racket.getWidth(), 
+                racket.getHeight());
     }
 
-    public boolean isOutOfScreen() {
-        return yPos > GameSettings.HEIGHT;
+    public abstract void applyEffect(GameEngine gameEngine);
+
+    public abstract void draw(GraphicsContext gc);
+
+    public int getHeight() {
+        return height;
     }
 
-    public double getYPos() {
-        return yPos;
+    public void setHeight(int height) {
+        this.height = height;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public void setWidth(int width) {
+        this.width = width;
     }
 }
-
-
