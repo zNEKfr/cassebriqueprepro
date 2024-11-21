@@ -17,11 +17,9 @@ public class ImageViewBlaster extends ImageView {
             }
             if(i<100&&i>9){
                 frames[i] = new Image(getClass().getResource(basePath+"frame_0"+(i+1)+".png").toExternalForm(),200,200,true,true);   
-            }   
+            }
         }
         setImage(frames[currentFrame]);
-
-       
     }
 
     public void update() {

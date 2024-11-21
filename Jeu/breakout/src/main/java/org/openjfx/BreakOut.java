@@ -24,7 +24,11 @@ public class BreakOut extends Application {
 
         // Gestion des interactions avec la souris
         canvas.setOnMouseMoved(e -> gameEngine.setRacketPosition(e.getX()));
-        canvas.setOnMouseClicked(e -> gameEngine.startGame());
+        canvas.setOnMouseClicked(e -> {
+            if (!gameEngine.isGameStarted()) { // Vérifie si le jeu est déjà en cours
+                gameEngine.startGame();
+            }
+        });
 
         // Gestion des interactions clavier
         Scene scene = new Scene(new StackPane(canvas), GameSettings.WIDTH, GameSettings.HEIGHT);
@@ -41,18 +45,15 @@ public class BreakOut extends Application {
 
     private void handleKeyPress(KeyCode code) {
         switch (code) {
-            case P: // Pause/Resume
-                gameEngine.handleUserInput("pause");
-                break;
-            case N: // Niveau suivant
-                gameEngine.handleUserInput("next");
-                break;
-            case R: // Recommencer le niveau
-                gameEngine.handleUserInput("retry");
-                break;
-            case Q: // Quitter le jeu
-                gameEngine.handleUserInput("quit");
-                break;
+                    case P -> // Pause/Resume
+                        gameEngine.handleUserInput("pause");
+                    case N -> // Niveau suivant
+                        gameEngine.handleUserInput("next");
+                    case R -> // Recommencer le niveau
+                        gameEngine.handleUserInput("retry");
+                    case Q -> // Quitter le jeu
+                        gameEngine.handleUserInput("quit");
+                    default -> throw new IllegalArgumentException("Unexpected value: " + code);
         }
     }
 

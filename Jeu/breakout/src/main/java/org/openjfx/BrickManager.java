@@ -1,12 +1,15 @@
 package org.openjfx;
 
+
 import java.util.ArrayList;
 import java.util.List;
 
 import javafx.scene.canvas.GraphicsContext;
 
 public class BrickManager {
+    private static BrickManager instance;
     private final List<Brick> bricks = new ArrayList<>();
+    private final List<Bonus> bonuses = new ArrayList<>();
 
     public void resetBricks(int levelNumber) {
         bricks.clear();
@@ -33,10 +36,16 @@ public class BrickManager {
 
     private Brick createBrick(int type, double x, double y, int width, int height) {
         switch (type) {
-            case 1: return new StandardBrick(x, y, width, height, 3); // Brique standard
-            case 2: return new UnbreakableBrick(x, y, width, height); // Brique indestructible
-            case 3: return new BonusBrick(x, y, width, height); // Brique bonus
-            default: throw new IllegalArgumentException("Type de brique inconnu : " + type);
+            case 1 -> {
+                return new StandardBrick(x, y, width, height, 3); // Brique standard
+            }
+            case 2 -> {
+                return new UnbreakableBrick(x, y, width, height); // Brique indestructible
+            }
+            case 3 -> {
+                return new BonusBrick(x, y, width, height); // Brique bonus
+            }
+            default -> throw new IllegalArgumentException("Type de brique inconnu : " + type);
         }
     }
 
@@ -59,8 +68,36 @@ public class BrickManager {
         return false;
     }
 
+    public List<Bonus> getBonuses() {
+        return bonuses;
+    }
+    
+    public void addBonus(Bonus bonus) {
+        bonuses.add(bonus);
+    }
+    
+    public void drawBonuses(GraphicsContext gc) {
+        for (Bonus bonus : bonuses) {
+            bonus.draw(gc);
+        }
+    }
+    
+    public void moveBonuses() {
+        bonuses.forEach(Bonus::move);
+    }
+
+    public static BrickManager getInstance() {
+        if (instance == null) {
+            instance = new BrickManager();
+        }
+        return instance;
+    }
+
     // Méthode pour vérifier si toutes les briques sont détruites
     public boolean areAllBricksDestroyed() {
-        return bricks.stream().allMatch(Brick::isDestroyed);
+        return bricks.stream()
+                     .filter(brick -> !(brick instanceof UnbreakableBrick)) // Ignore les briques indestructibles
+                     .allMatch(Brick::isDestroyed); // Vérifie si toutes les briques destructibles sont détruites
     }
+    
 }
