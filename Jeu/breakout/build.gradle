@@ -1,4 +1,4 @@
-plugins {
+plugins{
   id 'application'
   id 'org.openjfx.javafxplugin' version '0.1.0'
 }
@@ -24,4 +24,8 @@ sourceSets {
 }
 tasks.withType(ProcessResources) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
 }
