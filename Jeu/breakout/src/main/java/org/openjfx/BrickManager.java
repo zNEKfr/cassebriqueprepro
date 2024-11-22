@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 
 public class BrickManager {
     private static BrickManager instance;
@@ -49,6 +51,7 @@ public class BrickManager {
         }
     }
 
+    // Méthode pour dessiner toutes les briques
     public void drawBricks(GraphicsContext gc) {
         for (Brick brick : bricks) {
             brick.draw(gc);
@@ -65,7 +68,7 @@ public class BrickManager {
                 return true;
             }
         }
-        return false;
+        return 2;
     }
 
     public List<Bonus> getBonuses() {
