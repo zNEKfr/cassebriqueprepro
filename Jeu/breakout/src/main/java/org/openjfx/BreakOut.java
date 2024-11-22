@@ -2,19 +2,16 @@ package org.openjfx;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.scene.image.Image;
 
-public class BreakOut extends Application {
+public class BreakOut {
     private GameEngine gameEngine;
 
-    @Override
     public void start(Stage stage) {
         Canvas canvas = new Canvas(GameSettings.WIDTH, GameSettings.HEIGHT);
         this.gameEngine = new GameEngine(canvas);
@@ -26,7 +23,7 @@ public class BreakOut extends Application {
         // Gestion des interactions avec la souris
         canvas.setOnMouseMoved(e -> gameEngine.setRacketPosition(e.getX()));
         canvas.setOnMouseClicked(e -> {
-            if (!gameEngine.isGameStarted()) { // Vérifie si le jeu est déjà en cours
+            if (!gameEngine.isGameStarted()) {
                 gameEngine.startGame();
             }
         });
@@ -46,19 +43,11 @@ public class BreakOut extends Application {
 
     private void handleKeyPress(KeyCode code) {
         switch (code) {
-                    case P -> // Pause/Resume
-                        gameEngine.handleUserInput("pause");
-                    case N -> // Niveau suivant
-                        gameEngine.handleUserInput("next");
-                    case R -> // Recommencer le niveau
-                        gameEngine.handleUserInput("retry");
-                    case Q -> // Quitter le jeu
-                        gameEngine.handleUserInput("quit");
-                    default -> throw new IllegalArgumentException("Unexpected value: " + code);
+            case P -> gameEngine.handleUserInput("pause");
+            case N -> gameEngine.handleUserInput("next");
+            case R -> gameEngine.handleUserInput("retry");
+            case Q -> gameEngine.handleUserInput("quit");
+            case M -> gameEngine.handleUserInput("menu");  // Revenir au menu principal
         }
-    }
-
-    public static void main(String[] args) {
-        launch(args);
     }
 }

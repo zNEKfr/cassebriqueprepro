@@ -8,6 +8,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
+import javafx.stage.Stage;
 import javafx.scene.image.Image;
 
 public class GameEngine {
@@ -37,7 +38,7 @@ public class GameEngine {
     }
 
     public void handleUserInput(String input) {
-        if (gamePaused) {
+        if (gamePaused) { // État de pause après un niveau terminé
             switch (input) {
                 case "next" -> {
                     currentLevel++;
@@ -53,12 +54,23 @@ public class GameEngine {
                     gamePaused = false;
                 }
                 case "quit" -> System.exit(0);
+                case "menu" -> goToMainMenu(); // Revenir au menu principal
             }
         }
-        if ("pause".equals(input)) {
-            paused = !paused; // Active ou désactive la pause
+    
+        if (paused) { // État de pause générale
+            if ("pause".equals(input)) {
+                paused = false; // Reprendre le jeu
+            } else if ("menu".equals(input)) {
+                goToMainMenu(); // Revenir au menu principal
+            }
+        }
+    
+        if ("pause".equals(input)) { // Mettre en pause depuis l'état normal
+            paused = true;
         }
     }
+    
 
     public void startGame() {
         gameStarted = true;
@@ -103,6 +115,17 @@ public class GameEngine {
     public boolean isGameStarted() {
         return gameStarted;
     } 
+
+    private void goToMainMenu() {
+        Stage stage = (Stage) gc.getCanvas().getScene().getWindow(); // Obtenir la fenêtre actuelle
+        MainMenu mainMenu = new MainMenu();
+        try {
+            mainMenu.start(stage); // Charger le menu principal
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
 
     private void updateGameLogic() {
         ball.move();
@@ -175,7 +198,9 @@ public class GameEngine {
         gc.fillText("[N] pour le niveau suivant", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 30);
         gc.fillText("[R] pour recommencer", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 60);
         gc.fillText("[Q] pour quitter", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 90);
-    }
+        gc.fillText("Appuyez sur [M] pour revenir au menu principal", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 80);
+
+    }   
 
     private void renderPauseScreenGeneral() {
         gc.setFill(Color.BLACK);
@@ -186,6 +211,7 @@ public class GameEngine {
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Jeu en pause", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
         gc.fillText("Appuyez sur [P] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
+        gc.fillText("Appuyez sur [M] pour revenir au menu principal", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 80);
     }
 
     private void handleBonusCollisions() {
