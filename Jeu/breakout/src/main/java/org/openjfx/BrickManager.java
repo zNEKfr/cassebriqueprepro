@@ -58,14 +58,16 @@ public class BrickManager {
         }
     }
 
-    public boolean checkBrickCollision(Ball ball) {
+    public int checkBrickCollision(Ball ball) {
         for (Brick brick : bricks) {
             if (!brick.isDestroyed() && brick.checkCollision(ball)) {
                 brick.onHit();
                 if (brick.isDestroyed()) {
                     bricks.remove(brick);
+                    return 0;
+                }else{
+                    return 1;
                 }
-                return true;
             }
         }
         return 2;

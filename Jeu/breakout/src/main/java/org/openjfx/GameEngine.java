@@ -96,6 +96,7 @@ public class GameEngine {
 
     private void loadLevel() {
         brickManager.resetBricks(currentLevel);
+        score=0;
         ball.reset();
     }
 
@@ -123,9 +124,11 @@ public class GameEngine {
     }
 
     private void handleBrickCollisions() {
-        if (brickManager.checkBrickCollision(ball)) {
+        if (brickManager.checkBrickCollision(ball)==0) {
             ball.reverseYSpeed();
             score += 10;
+        }else if(brickManager.checkBrickCollision(ball)==1){
+            ball.reverseYSpeed();
         }
     }
 
