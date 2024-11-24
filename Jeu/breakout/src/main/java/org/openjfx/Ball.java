@@ -44,6 +44,10 @@ public class Ball {
         ySpeed = -ySpeed;
     }
 
+    public void reverseXSpeed() {
+        xSpeed = -xSpeed;
+    }
+
     public boolean checkRacketCollision(Racket racket) {
         boolean isColliding = CollisionUtils.isColliding(
             xPos, yPos, size, size,

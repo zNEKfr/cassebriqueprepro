@@ -124,11 +124,23 @@ public class GameEngine {
     }
 
     private void handleBrickCollisions() {
-        if (brickManager.checkBrickCollision(ball)==0) {
-            ball.reverseYSpeed();
-            score += 10;
-        }else if(brickManager.checkBrickCollision(ball)==1){
-            ball.reverseYSpeed();
+        switch (brickManager.checkBrickCollision(ball)) {
+            case 0:
+                ball.reverseYSpeed();
+                score += 10;
+                break;
+            case 1: 
+                ball.reverseYSpeed();
+                break;
+            case 2:
+                ball.reverseXSpeed();
+                score += 10;
+                break;
+            case 3:
+                ball.reverseXSpeed();
+                break;
+            default:
+                break;
         }
     }
 
