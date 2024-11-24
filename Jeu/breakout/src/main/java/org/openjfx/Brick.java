@@ -48,4 +48,12 @@ public abstract class Brick {
     public double getY() {
         return y;
     }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
 }
