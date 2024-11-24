@@ -1,14 +1,39 @@
 package org.openjfx;
 
+import java.util.Random;
+
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.RadialGradient;
+import javafx.scene.paint.Stop;
 
 public class Ball {
-    public double xPos = GameSettings.WIDTH / 2;
-    public double yPos = GameSettings.HEIGHT / 2;
-    private double xSpeed = 1.8;
-    private double ySpeed = 1.8;
-    public final int size = 10;
+    private double xPos;
+    private double yPos;
+    private double xSpeed;
+    private double ySpeed;
+    private final int size;
+    private final Random random = new Random();
+
+    public Ball() {
+        this.size = GameSettings.BALL_SIZE;
+        this.xSpeed = GameSettings.INITIAL_X_SPEED;
+        this.ySpeed = GameSettings.INITIAL_Y_SPEED;
+        reset(); // Initialisation avec une position aléatoire dès la création
+    }
+
+    public void reset() {
+        // Position x aléatoire entre les bords gauche et droit
+        xPos = random.nextInt(GameSettings.WIDTH - size);
+        
+        // Position y proche du haut pour que la balle descende au début
+        yPos = GameSettings.HEIGHT / 4; // Par exemple, un quart de la hauteur
+
+        // Vitesse initiale
+        xSpeed = GameSettings.INITIAL_X_SPEED * (random.nextBoolean() ? 1 : -1); // Direction aléatoire
+        ySpeed = GameSettings.INITIAL_Y_SPEED;
+    }
 
     public void move() {
         xPos += xSpeed;
@@ -20,15 +45,26 @@ public class Ball {
     }
 
     public boolean checkRacketCollision(Racket racket) {
-        return yPos + size >= racket.getYPos() && xPos + size >= racket.getXPos() - racket.getWidth() / 2
-                && xPos <= racket.getXPos() + racket.getWidth() / 2;
+        boolean isColliding = CollisionUtils.isColliding(
+            xPos, yPos, size, size,
+            racket.getXPos() - racket.getWidth() / 2, racket.getYPos(), racket.getWidth(), racket.getHeight()
+        );
+
+        if (isColliding) {
+            if (ySpeed > 0) {
+                ySpeed = -Math.abs(ySpeed);
+            }
+            xSpeed += Math.random() * 1.5 - 0.75;
+            yPos = racket.getYPos() - size;
+        }
+        
+        return isColliding;
     }
 
     public void checkWallCollision() {
         if (xPos <= 0 || xPos >= GameSettings.WIDTH - size) {
             xSpeed = -xSpeed;
         }
-
         if (yPos <= 0) {
             ySpeed = -ySpeed;
         }
@@ -39,20 +75,14 @@ public class Ball {
     }
 
     public void draw(GraphicsContext gc) {
-        gc.setFill(Color.WHITE);
+        RadialGradient gradient = new RadialGradient(0, 0, xPos + size / 2, yPos + size / 2, size / 2, false,
+                CycleMethod.NO_CYCLE, new Stop(0, Color.RED), new Stop(1, Color.ORANGE));
+        gc.setFill(gradient);
         gc.fillOval(xPos, yPos, size, size);
     }
 
-    public void reset() {
-        xPos = GameSettings.WIDTH / 2;
-        yPos = GameSettings.HEIGHT / 2;
-    }
-}
-
-
-    //Getters
-
-    /*public int getSize() {
+    // Getters
+    public int getSize() {
         return size;
     }
 
@@ -61,5 +91,31 @@ public class Ball {
     }
 
     public double getYPos() {
-        return xPos;
-    }*/
+        return yPos;
+    }
+
+    public double getXSpeed() {
+        return xSpeed;
+    }
+
+    public double getYSpeed() {
+        return ySpeed;
+    }
+
+    // Setters
+    public void setXPos(double xPos) {
+        this.xPos = xPos;
+    }
+
+    public void setYPos(double yPos) {
+        this.yPos = yPos;
+    }
+
+    public void setXSpeed(double xSpeed) {
+        this.xSpeed = xSpeed;
+    }
+
+    public void setYSpeed(double ySpeed) {
+        this.ySpeed = ySpeed;
+    }
+}
