@@ -38,39 +38,38 @@ public class GameEngine {
     }
 
     public void handleUserInput(String input) {
-        if (gamePaused) { // État de pause après un niveau terminé
+        if (gamePaused) { // Quand le jeu est en pause (niveau terminé)
             switch (input) {
                 case "next" -> {
                     currentLevel++;
                     if (currentLevel > maxLevels) {
-                        gameStarted = false;
+                        goToMainMenu(); // Retour au menu si tous les niveaux sont terminés
                     } else {
-                        loadLevel();
+                        loadLevel(); // Charger le niveau suivant
                     }
                     gamePaused = false;
                 }
                 case "retry" -> {
-                    loadLevel();
+                    loadLevel(); // Recommencer le niveau
                     gamePaused = false;
                 }
-                case "quit" -> System.exit(0);
-                case "menu" -> goToMainMenu(); // Revenir au menu principal
+                case "menu" -> goToMainMenu(); // Retour au menu principal
+                case "quit" -> System.exit(0); // Quitter le jeu
             }
-        }
-    
-        if (paused) { // État de pause générale
-            if ("pause".equals(input)) {
-                paused = false; // Reprendre le jeu
-            } else if ("menu".equals(input)) {
-                goToMainMenu(); // Revenir au menu principal
-            }
-        }
-    
-        if ("pause".equals(input)) { // Mettre en pause depuis l'état normal
-            paused = true;
         }
     }
     
+private void goToMainMenu() {
+    Stage stage = (Stage) gc.getCanvas().getScene().getWindow(); // Obtenir la fenêtre actuelle
+    MainMenu mainMenu = new MainMenu();
+    try {
+        mainMenu.start(stage); // Charger le menu principal
+    } catch (Exception e) {
+        e.printStackTrace(); // Traiter les erreurs pour voir ce qui ne va pas
+    }
+}
+    
+
 
     public void startGame() {
         gameStarted = true;
@@ -115,17 +114,6 @@ public class GameEngine {
     public boolean isGameStarted() {
         return gameStarted;
     } 
-
-    private void goToMainMenu() {
-        Stage stage = (Stage) gc.getCanvas().getScene().getWindow(); // Obtenir la fenêtre actuelle
-        MainMenu mainMenu = new MainMenu();
-        try {
-            mainMenu.start(stage); // Charger le menu principal
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-    
 
     private void updateGameLogic() {
         ball.move();
@@ -198,21 +186,21 @@ public class GameEngine {
         gc.fillText("[N] pour le niveau suivant", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 30);
         gc.fillText("[R] pour recommencer", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 60);
         gc.fillText("[Q] pour quitter", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 90);
-        gc.fillText("Appuyez sur [M] pour revenir au menu principal", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 80);
-
-    }   
+    }
 
     private void renderPauseScreenGeneral() {
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-
+    
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Jeu en pause", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-        gc.fillText("Appuyez sur [P] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
+        gc.fillText("Appuyez sur [Espace] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
         gc.fillText("Appuyez sur [M] pour revenir au menu principal", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 80);
     }
+    
+    
 
     private void handleBonusCollisions() {
     List<Bonus> toRemove = new ArrayList<>();
@@ -244,5 +232,10 @@ public class GameEngine {
     public void setRacket(Racket racket) {
         this.racket = racket;
     }
+    public void setCurrentLevel(int level) {
+        this.currentLevel = level; // Définit le niveau actuel
+        loadLevel(); // Charge le niveau correspondant
+    }
+    
 }
 

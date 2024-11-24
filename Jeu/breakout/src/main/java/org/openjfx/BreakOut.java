@@ -12,9 +12,11 @@ import javafx.util.Duration;
 public class BreakOut {
     private GameEngine gameEngine;
 
-    public void start(Stage stage) {
+    public void start(Stage stage, int level) {
         Canvas canvas = new Canvas(GameSettings.WIDTH, GameSettings.HEIGHT);
         this.gameEngine = new GameEngine(canvas);
+
+        gameEngine.setCurrentLevel(level); // Définit le niveau sélectionné
 
         // Timeline pour mettre à jour le jeu toutes les 10 ms
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> gameEngine.run()));
@@ -43,11 +45,11 @@ public class BreakOut {
 
     private void handleKeyPress(KeyCode code) {
         switch (code) {
-            case P -> gameEngine.handleUserInput("pause");
-            case N -> gameEngine.handleUserInput("next");
-            case R -> gameEngine.handleUserInput("retry");
-            case Q -> gameEngine.handleUserInput("quit");
-            case M -> gameEngine.handleUserInput("menu");  // Revenir au menu principal
+            case SPACE -> gameEngine.handleUserInput("pause"); // Pause/Unpause avec Espace
+            case M -> gameEngine.handleUserInput("menu");      // Retour au menu principal
+            case N -> gameEngine.handleUserInput("next");      // Niveau suivant
+            case R -> gameEngine.handleUserInput("retry");     // Recommencer
+            case Q -> gameEngine.handleUserInput("quit");      // Quitter le jeu
         }
     }
 }
