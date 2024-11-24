@@ -63,9 +63,11 @@ public class Ball {
 
     public void checkWallCollision() {
         if (xPos <= 0 || xPos >= GameSettings.WIDTH - size) {
+            Audio.playSound("/org/openjfx/audio/mur.wav");
             xSpeed = -xSpeed;
         }
         if (yPos <= 0) {
+            Audio.playSound("/org/openjfx/audio/mur.wav");
             ySpeed = -ySpeed;
         }
     }

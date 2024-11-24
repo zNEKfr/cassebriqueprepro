@@ -125,9 +125,11 @@ public class GameEngine {
 
     private void handleBrickCollisions() {
         if (brickManager.checkBrickCollision(ball)==0) {
+            Audio.playSound("/org/openjfx/audio/casse.wav");
             ball.reverseYSpeed();
             score += 10;
         }else if(brickManager.checkBrickCollision(ball)==1){
+            Audio.playSound("/org/openjfx/audio/casse.wav");
             ball.reverseYSpeed();
         }
     }
@@ -156,7 +158,6 @@ public class GameEngine {
     private void renderStartScreen() {
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.CENTER);
