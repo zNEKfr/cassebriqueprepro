@@ -38,6 +38,19 @@ public class GameEngine {
     }
 
     public void handleUserInput(String input) {
+   
+            if (paused) { // Si le jeu est déjà en pause
+                if ("pause".equals(input)) {
+                    paused = false; // Reprendre le jeu
+                } else if ("menu".equals(input)) {
+                    goToMainMenu(); // Retourner au menu principal
+                }
+            } else { // Si le jeu n'est pas en pause
+                if ("pause".equals(input)) {
+                    paused = true; // Mettre le jeu en pause
+                }
+            }
+        
         if (gamePaused) { // Quand le jeu est en pause (niveau terminé)
             switch (input) {
                 case "next" -> {
