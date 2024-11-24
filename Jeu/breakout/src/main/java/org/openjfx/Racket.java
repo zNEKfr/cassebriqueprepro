@@ -9,7 +9,7 @@ import javafx.scene.paint.Stop;
 public class Racket {
     private double xPos = GameSettings.WIDTH / 2;
     private final double yPos = GameSettings.HEIGHT - 40;
-    private int width = 200;
+    private int width = 80;
     private int height = 10;
 
     public void setXPos(double xPos) {
@@ -33,10 +33,11 @@ public class Racket {
         return height;
     }
 
-    public void draw(GraphicsContext gc) {
+    public void draw(GraphicsContext gc, Boolean isDarkMode) {
         // Dégradé pour effet métallique
-        LinearGradient gradient = new LinearGradient(0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.GRAY), new Stop(1, Color.LIGHTGRAY));
+        LinearGradient gradient = isDarkMode ? new LinearGradient(0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.GRAY), new Stop(1, Color.LIGHTGRAY)) : new LinearGradient(0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.LIGHTGRAY), new Stop(1, Color.GRAY));
         gc.setFill(gradient);
         gc.fillRect(xPos - width / 2, yPos - height / 2, width, height);
     }
@@ -49,3 +50,4 @@ public class Racket {
         this.height = height;
     }
 }
+

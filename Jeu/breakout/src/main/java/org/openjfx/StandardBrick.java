@@ -8,10 +8,16 @@ public class StandardBrick extends Brick {
 
     @Override
     protected void updateColor() {
-        color = switch (health) {
+        colordark = switch (health) {
             case 3 -> Color.RED;
             case 2 -> Color.ORANGE;
             case 1 -> Color.YELLOW;
+            default -> Color.TRANSPARENT;
+        };
+        colornodark = switch (health) {
+            case 3 -> Color.BLACK;
+            case 2 -> Color.PURPLE;
+            case 1 -> Color.DARKBLUE;
             default -> Color.TRANSPARENT;
         };
     }

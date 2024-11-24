@@ -52,9 +52,9 @@ public class BrickManager {
     }
 
     // Méthode pour dessiner toutes les briques
-    public void drawBricks(GraphicsContext gc) {
+    public void drawBricks(GraphicsContext gc, Boolean isDarkMode) {
         for (Brick brick : bricks) {
-            brick.draw(gc);
+            brick.draw(gc, isDarkMode);
         }
     }
 

@@ -7,7 +7,8 @@ public class BonusBrick extends Brick {
 
     @Override
     protected void updateColor() {
-        color = Color.GREEN; // Couleur pour indiquer un bonus
+        colordark = Color.GREEN; // Couleur pour indiquer un bonus
+        colornodark = Color.GREEN;
     }
 
     @Override
