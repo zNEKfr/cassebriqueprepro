@@ -76,9 +76,10 @@ public class Ball {
         return yPos > GameSettings.HEIGHT;
     }
 
-    public void draw(GraphicsContext gc) {
-        RadialGradient gradient = new RadialGradient(0, 0, xPos + size / 2, yPos + size / 2, size / 2, false,
-                CycleMethod.NO_CYCLE, new Stop(0, Color.RED), new Stop(1, Color.ORANGE));
+    public void draw(GraphicsContext gc, Boolean isDarkMode) {
+        RadialGradient gradient = isDarkMode ? new RadialGradient(0, 0, xPos + size / 2, yPos + size / 2, size / 2, false,
+                CycleMethod.NO_CYCLE, new Stop(0, Color.RED), new Stop(1, Color.ORANGE)) : new RadialGradient(0, 0, xPos + size / 2, yPos + size / 2, size / 2, false,
+                CycleMethod.NO_CYCLE, new Stop(0, Color.ORANGE), new Stop(1, Color.RED));
         gc.setFill(gradient);
         gc.fillOval(xPos, yPos, size, size);
     }

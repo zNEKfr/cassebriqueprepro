@@ -5,6 +5,7 @@ import java.util.List;
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
@@ -22,12 +23,16 @@ public class GameEngine {
     private int score = 0;
     private int currentLevel = 1;
     private final int maxLevels = 2;
+    private boolean isDarkMode;
+    private Button toggleThemeButton;
 
-    public GameEngine(Canvas canvas) {
+    public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton) {
         this.gc = canvas.getGraphicsContext2D();
         this.ball = new Ball();
         this.racket = new Racket();
         this.brickManager = new BrickManager();
+        this.isDarkMode=isDarkMode;
+        this.toggleThemeButton=toggleThemeButton;
     }
 
     public void setRacketPosition(double x) {
@@ -60,6 +65,10 @@ public class GameEngine {
         }
     }
 
+    public void setDarkMode(boolean isDarkMode) {
+        this.isDarkMode = isDarkMode;
+    }
+
     public void startGame() {
         gameStarted = true;
         gamePaused = false;
@@ -69,6 +78,7 @@ public class GameEngine {
 
     public void run() {
         if (!gameStarted) {
+            toggleThemeButton.setVisible(true);
             renderStartScreen();
             return;
         }
@@ -141,24 +151,28 @@ public class GameEngine {
     }
 
     private void renderScene() {
-        gc.setFill(Color.BLACK);
+        toggleThemeButton.setVisible(false);
+        Color backgroundColor = isDarkMode ? Color.BLACK : Color.WHITE;//ajustement en fonction du mode
+        Color textColor = isDarkMode ? Color.WHITE : Color.BLACK;//ajustement en fonction du mode
+        gc.setFill(backgroundColor);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
 
-        racket.draw(gc);
-        ball.draw(gc);
-        brickManager.drawBricks(gc);
+        racket.draw(gc,isDarkMode);
+        ball.draw(gc,isDarkMode);
+        brickManager.drawBricks(gc,isDarkMode);
 
-        gc.setFill(Color.WHITE);
+        gc.setFill(textColor);
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.LEFT);
         gc.fillText("Score: " + score, 20, 30);
         gc.fillText("Niveau: " + currentLevel, GameSettings.WIDTH - 150, 30);
     }
-
     private void renderStartScreen() {
-        gc.setFill(Color.BLACK);
+        Color backgroundColor = isDarkMode ? Color.BLACK : Color.WHITE;//ajustement en fonction du mode
+        Color textColor = isDarkMode ? Color.WHITE : Color.BLACK;//ajustement en fonction du mode
+        gc.setFill(backgroundColor);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-        gc.setFill(Color.WHITE);
+        gc.setFill(textColor);
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Cliquez pour démarrer", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);

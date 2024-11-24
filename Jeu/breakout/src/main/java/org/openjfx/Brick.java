@@ -7,7 +7,7 @@ public abstract class Brick {
     protected double x, y;
     protected int width, height;
     protected int health;
-    protected Color color;
+    protected Color colordark, colornodark;
 
     public Brick(double x, double y, int width, int height, int health) {
         this.x = x;
@@ -26,9 +26,9 @@ public abstract class Brick {
         return health <= 0;
     }
 
-    public void draw(GraphicsContext gc) {
+    public void draw(GraphicsContext gc, Boolean isDarkMode) {
         if (!isDestroyed()) {
-            gc.setFill(color);
+            gc.setFill(isDarkMode ? colordark : colornodark);
             gc.fillRect(x, y, width, height);
         }
     }
