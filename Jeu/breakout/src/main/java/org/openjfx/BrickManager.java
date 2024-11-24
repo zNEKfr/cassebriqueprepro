@@ -58,6 +58,8 @@ public class BrickManager {
         }
     }
 
+    //0 collision verticale brique détruite; 2 collision verticale;
+    //1 collision horizontale(sur le flanc) brique détruite; 3 collision horizontale(sur le flanc); 4 équivalent false
     public int checkBrickCollision(Ball ball) {
         for (Brick brick : bricks) {
             if (!brick.isDestroyed() && brick.checkCollision(ball)) {
@@ -69,8 +71,17 @@ public class BrickManager {
                     return 1;
                 }
             }
+            if (!brick.isDestroyed() && brick.checkCollisionFlanc(ball)) {
+                brick.onHit();
+                if (brick.isDestroyed()) {
+                    bricks.remove(brick);
+                    return 2;
+                }else{
+                    return 3;
+                }
+            }
         }
-        return 2;
+        return 4;
     }
 
     public List<Bonus> getBonuses() {

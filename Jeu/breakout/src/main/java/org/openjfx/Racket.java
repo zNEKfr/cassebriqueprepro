@@ -10,7 +10,7 @@ public class Racket {
     private double xPos = GameSettings.WIDTH / 2;
     private final double yPos = GameSettings.HEIGHT - 40;
     private int width = 200;
-    private int height = 10;
+    private int height = 30;
 
     public void setXPos(double xPos) {
         // Limiter la position de la raquette aux bords de l'écran
