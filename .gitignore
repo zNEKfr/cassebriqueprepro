@@ -1,0 +1,39 @@
+# Ignorer les fichiers générés par Gradle
+.gradle/
+*.gradle
+*.gradle.kts
+**/build/
+!src/main/**
+
+# Fichiers système spécifiques
+.DS_Store
+Thumbs.db
+
+# Fichiers de logs et de debug
+*.log
+
+# Fichiers de configuration d'IDE
+.idea/
+*.iml
+.vscode/
+
+# Fichiers binaires
+*.bin
+*.lock
+*.probe
+*.class
+
+# Cache et données temporaires
+.tmp/
+*.swp
+*.swo
+*.bak
+*.old
+
+# Fichiers de test ou de compilation
+*.test
+*.out
+
+# Ignorer les fichiers spécifiques à votre projet
+Jeu/breakout/build/
+Jeu/breakout/.gradle/

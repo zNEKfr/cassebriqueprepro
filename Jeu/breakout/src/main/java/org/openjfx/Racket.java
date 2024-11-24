@@ -2,15 +2,19 @@ package org.openjfx;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
 
 public class Racket {
     private double xPos = GameSettings.WIDTH / 2;
     private final double yPos = GameSettings.HEIGHT - 40;
-    private final int width = 50;
-    private final int height = 10;
+    private int width = 200;
+    private int height = 10;
 
     public void setXPos(double xPos) {
-        this.xPos = xPos;
+        // Limiter la position de la raquette aux bords de l'écran
+        this.xPos = Math.max(width / 2, Math.min(xPos, GameSettings.WIDTH - width / 2));
     }
 
     public double getXPos() {
@@ -25,8 +29,23 @@ public class Racket {
         return width;
     }
 
+    public int getHeight() {
+        return height;
+    }
+
     public void draw(GraphicsContext gc) {
-        gc.setFill(Color.WHITE);
+        // Dégradé pour effet métallique
+        LinearGradient gradient = new LinearGradient(0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.GRAY), new Stop(1, Color.LIGHTGRAY));
+        gc.setFill(gradient);
         gc.fillRect(xPos - width / 2, yPos - height / 2, width, height);
+    }
+
+    public void setWidth(int width){
+        this.width = width;
+    }
+
+    public void setHeight(int height) {
+        this.height = height;
     }
 }
