@@ -118,4 +118,9 @@ public class Ball {
     public void setYSpeed(double ySpeed) {
         this.ySpeed = ySpeed;
     }
+
+    public void setSpeed(double ySpeed, double xSpeed) {
+        this.ySpeed = ySpeed;
+        this.xSpeed = xSpeed;
+    }
 }
