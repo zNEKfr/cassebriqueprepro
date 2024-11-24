@@ -5,13 +5,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
-import javafx.scene.paint.Color;
 
 public class BrickManager {
     private static BrickManager instance;
+    private Brick lastCollidedBrick;
     private final List<Brick> bricks = new ArrayList<>();
-    private final List<Bonus> bonuses = new ArrayList<>();
+    private int temporaryScoreBonus = 0;
+
 
     public void resetBricks(int levelNumber) {
         bricks.clear();
@@ -64,6 +64,7 @@ public class BrickManager {
         for (Brick brick : bricks) {
             if (!brick.isDestroyed() && brick.checkCollision(ball)) {
                 brick.onHit();
+                lastCollidedBrick = brick;
                 if (brick.isDestroyed()) {
                     bricks.remove(brick);
                     return 0;
@@ -83,25 +84,9 @@ public class BrickManager {
         }
         return 4;
     }
-
-    public List<Bonus> getBonuses() {
-        return bonuses;
+    public Brick getLastCollidedBrick() {
+        return lastCollidedBrick;
     }
-    
-    public void addBonus(Bonus bonus) {
-        bonuses.add(bonus);
-    }
-    
-    public void drawBonuses(GraphicsContext gc) {
-        for (Bonus bonus : bonuses) {
-            bonus.draw(gc);
-        }
-    }
-    
-    public void moveBonuses() {
-        bonuses.forEach(Bonus::move);
-    }
-
     public static BrickManager getInstance() {
         if (instance == null) {
             instance = new BrickManager();
@@ -114,6 +99,14 @@ public class BrickManager {
         return bricks.stream()
                      .filter(brick -> !(brick instanceof UnbreakableBrick)) // Ignore les briques indestructibles
                      .allMatch(Brick::isDestroyed); // Vérifie si toutes les briques destructibles sont détruites
+    }
+
+    public int getTemporaryScoreBonus() {
+        return temporaryScoreBonus;
+    }
+
+    public void setTemporaryScoreBonus(int temporaryScoreBonus) {
+        this.temporaryScoreBonus = temporaryScoreBonus;
     }
     
 }

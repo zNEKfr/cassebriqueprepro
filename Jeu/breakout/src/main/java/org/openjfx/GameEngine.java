@@ -1,6 +1,7 @@
 package org.openjfx;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import javafx.scene.canvas.Canvas;
@@ -8,20 +9,22 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
-import javafx.scene.image.Image;
 
 public class GameEngine {
     private final GraphicsContext gc;
     private Ball ball;
     private Racket racket;
     private final BrickManager brickManager;
-
+    private final List<Bonus> activeBonuses = new ArrayList<>(); // Liste des bonus actifs
     private boolean gameStarted = false;
     private boolean gamePaused = false; // Pause spécifique pour niveaux terminés
     private boolean paused = false; // Nouveau : pause générale
     private int score = 0;
     private int currentLevel = 1;
     private final int maxLevels = 2;
+    private String activeBonusMessage = ""; // Message du bonus actif
+    private double bonusMessageDuration = 0; // Durée restante d'affichage du message
+    private Blaster blaster;
 
     public GameEngine(Canvas canvas) {
         this.gc = canvas.getGraphicsContext2D();
@@ -98,6 +101,7 @@ public class GameEngine {
         brickManager.resetBricks(currentLevel);
         score=0;
         ball.reset();
+        activeBonuses.clear(); // Efface tous les bonus avant de charger le nouveau niveau
     }
 
     public boolean isGameStarted() {
@@ -107,10 +111,10 @@ public class GameEngine {
     private void updateGameLogic() {
         ball.move();
         ball.checkWallCollision();
-        handleBonusCollisions();
         handleBallCollisions();
         handleBrickCollisions();
         handleLevelProgression();
+        updateBonuses();
     }
 
     private void handleBallCollisions() {
@@ -127,7 +131,20 @@ public class GameEngine {
         switch (brickManager.checkBrickCollision(ball)) {
             case 0:
                 ball.reverseYSpeed();
+            Brick collidedBrick = brickManager.getLastCollidedBrick();
+            if (collidedBrick instanceof BonusBrick) {
                 score += 10;
+                Bonus bonus = ((BonusBrick) collidedBrick).generateBonus();
+                if (bonus != null) {
+                    activeBonuses.add(bonus);
+                }
+            }
+            else if (collidedBrick instanceof UnbreakableBrick){
+                score+=0;
+            }
+            else {
+                    score += 10;
+            }
                 break;
             case 1: 
                 ball.reverseYSpeed();
@@ -144,9 +161,84 @@ public class GameEngine {
         }
     }
 
+    private void updateBonuses() {
+        for (Iterator<Bonus> iterator = activeBonuses.iterator(); iterator.hasNext();) {
+            Bonus bonus = iterator.next();
+            bonus.update();
+    
+            if (bonus.checkCollision(racket)) {
+                activateBonus(bonus); // Applique le bonus
+                iterator.remove();    // Supprime le bonus collecté
+                continue;
+            }
+    
+            bonus.reduceDuration(0.016); // Réduit la durée du bonus (~60 FPS)
+    
+            if (bonus.isExpired() || bonus.isOutOfScreen(GameSettings.HEIGHT)) {
+                iterator.remove(); // Supprime les bonus expirés ou hors écran
+            }
+        }
+    
+        // Réduire la durée du message affiché
+        if (bonusMessageDuration > 0) {
+            bonusMessageDuration -= 0.016; // Réduit le temps restant pour afficher le message
+            if (bonusMessageDuration <= 0) {
+                activeBonusMessage = ""; // Efface le message après la durée
+            }
+        }
+    }
+
+    private void scheduleBonusReset(double duration, Runnable resetAction) {
+        new Thread(() -> {
+            try {
+                Thread.sleep((long) (duration * 1000)); // Convertit les secondes en millisecondes
+                resetAction.run(); // Applique la réinitialisation
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private void activateBonus(Bonus bonus) {
+        switch (bonus.getType()) {
+            case 0 -> {
+                // Exemple : agrandir la raquette
+                racket.setWidth(racket.getWidth() + 20);
+                scheduleBonusReset(bonus.getDuration(), () -> racket.setWidth(racket.getWidth() - 20));
+                setBonusMessage("Raquette agrandie 8sec !");
+            }
+            case 1 -> {
+                // Exemple : ralentir la balle
+                ball.setSpeed(ball.getYSpeed() * 0.8, ball.getXSpeed() * 0.8);
+                scheduleBonusReset(bonus.getDuration(), () ->  ball.setSpeed(ball.getYSpeed() / 0.8, ball.getXSpeed() / 0.8));
+                setBonusMessage("Balle ralentie 5sec !");
+            }
+            case 2 -> {
+                // Exemple : augmenter le score
+                if (brickManager.checkBrickCollision(ball)==0){
+                brickManager.setTemporaryScoreBonus(brickManager.getTemporaryScoreBonus()+40); // Ajoute un bonus temporaire
+                }
+                scheduleBonusReset(bonus.getDuration(), () -> score+=brickManager.getTemporaryScoreBonus()); // Désactive après la durée
+                scheduleBonusReset(bonus.getDuration(), () -> brickManager.setTemporaryScoreBonus(0));
+                setBonusMessage("Score x5 10sec !");
+            }
+            case Bonus.BONUS_BLASTER -> {
+                if (blaster == null) {
+                    blaster = new Blaster("/Images/Blasterimage2/");
+                }
+                blaster.setPositionx(racket.getXPos() + racket.getWidth() / 2); // Centré sur la raquette
+                blaster.setPositiony(racket.getYPos() - 50); // Juste au-dessus de la raquette
+                blaster.activerblaster(); // Activer le Blaster
+                setBonusMessage("Blaster activé !");
+            }
+            default -> throw new IllegalStateException("Type de bonus inconnu : " + bonus.getType());
+        }
+    }
+
     private void handleLevelProgression() {
         if (brickManager.areAllBricksDestroyed()) {
             gamePaused = true;
+            activeBonuses.clear(); // Supprime tous les bonus actifs
         }
     }
 
@@ -163,6 +255,24 @@ public class GameEngine {
         gc.setTextAlign(TextAlignment.LEFT);
         gc.fillText("Score: " + score, 20, 30);
         gc.fillText("Niveau: " + currentLevel, GameSettings.WIDTH - 150, 30);
+
+        for (Bonus bonus : activeBonuses) {
+            bonus.draw(gc);
+        }
+        if (blaster != null && blaster.getblasterbonus()) {
+            blaster.move(); // Déplace le Blaster
+            blaster.draw(gc); // Dessine le Blaster
+            if (blaster.isOutOfBound()) {
+                blaster.desactiverblaster(); // Désactive si hors écran
+            }
+        }
+
+        if (!activeBonusMessage.isEmpty()) {
+            gc.setFill(Color.WHITE);
+            gc.setFont(Font.font(30)); // Taille de la police
+            gc.setTextAlign(TextAlignment.CENTER);
+            gc.fillText(activeBonusMessage, GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
+        }
     }
 
     private void renderStartScreen() {
@@ -200,21 +310,6 @@ public class GameEngine {
         gc.fillText("Appuyez sur [P] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
     }
 
-    private void handleBonusCollisions() {
-    List<Bonus> toRemove = new ArrayList<>();
-    for (Bonus bonus : brickManager.getBonuses()) {
-        bonus.move();
-        if (bonus.checkRacketCollision(racket)) {
-            bonus.applyEffect(this); // Applique l'effet spécifique
-            toRemove.add(bonus);
-        } else if (bonus.isOutOfBound()) {
-            toRemove.add(bonus);
-        }
-    }
-    brickManager.getBonuses().removeAll(toRemove);
-}
-
-
     public Ball getBall() {
         return ball;
     }
@@ -229,6 +324,11 @@ public class GameEngine {
 
     public void setRacket(Racket racket) {
         this.racket = racket;
+    }
+
+    public void setBonusMessage(String message) {
+        activeBonusMessage = message; // Définit le message
+        bonusMessageDuration =1.5;
     }
 }
 
