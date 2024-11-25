@@ -37,11 +37,23 @@ public abstract class Brick {
         return CollisionUtils.isColliding(ball.getXPos(), ball.getYPos(), ball.getSize(), ball.getSize(), x, y, width, height);
     }
 
+    public boolean checkCollisionFlanc(Ball ball) {
+        return CollisionUtils.isCollidingFlanc(ball.getXPos(), ball.getYPos(), ball.getSize(), ball.getSize(), x, y, width, height);
+    }
+
     public double getX() {
         return x;
     }
 
     public double getY() {
         return y;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
     }
 }

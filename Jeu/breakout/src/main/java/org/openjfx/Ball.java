@@ -25,10 +25,10 @@ public class Ball {
 
     public void reset() {
         // Position x aléatoire entre les bords gauche et droit
-        xPos = random.nextInt(GameSettings.WIDTH - size);
+        xPos = GameSettings.HEIGHT / 2;
         
         // Position y proche du haut pour que la balle descende au début
-        yPos = GameSettings.HEIGHT / 4; // Par exemple, un quart de la hauteur
+        yPos = GameSettings.HEIGHT / 2; // Par exemple, un quart de la hauteur
 
         // Vitesse initiale
         xSpeed = GameSettings.INITIAL_X_SPEED * (random.nextBoolean() ? 1 : -1); // Direction aléatoire
@@ -42,6 +42,10 @@ public class Ball {
 
     public void reverseYSpeed() {
         ySpeed = -ySpeed;
+    }
+
+    public void reverseXSpeed() {
+        xSpeed = -xSpeed;
     }
 
     public boolean checkRacketCollision(Racket racket) {
@@ -120,5 +124,10 @@ public class Ball {
 
     public void setYSpeed(double ySpeed) {
         this.ySpeed = ySpeed;
+    }
+
+    public void setSpeed(double ySpeed, double xSpeed) {
+        this.ySpeed = ySpeed;
+        this.xSpeed = xSpeed;
     }
 }

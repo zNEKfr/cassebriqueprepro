@@ -51,14 +51,15 @@ public class BreakOut extends Application {
                gameEngine.startGame();
            }
        });
-       // Gestion des interactions clavier
-       canvas.setOnKeyPressed(e -> handleKeyPress(e.getCode()));
-
+       
         Pane root = new Pane();//méthode la + flexible pour positionner précisement
         root.getChildren().addAll(canvas, toggleThemeButton);
 
         stage.setTitle("Breakout");
-        stage.setScene(new Scene(root, GameSettings.WIDTH, GameSettings.HEIGHT));
+        Scene scene = new Scene(root, GameSettings.WIDTH, GameSettings.HEIGHT);
+       // Gestion des interactions clavier
+        scene.setOnKeyPressed(e -> handleKeyPress(e.getCode()));
+        stage.setScene(scene);
         stage.setResizable(false);
         stage.show();
 

@@ -9,9 +9,8 @@ public class Blaster {
     private ImageViewBlaster imageViewBlaster;
     private double ySpeed;
     private double xPos = GameSettings.WIDTH / 2;
-    private int temps=3;
     private boolean isBlasterActive=true;
-    Timeline blasterTimeline = new Timeline(new KeyFrame(Duration.seconds(this.getTemps()), e -> desactiverblaster()));
+    Timeline blasterTimeline = new Timeline(new KeyFrame(Duration.seconds(3), e -> desactiverblaster()));
 
     public boolean getblasterbonus(){
         return isBlasterActive;
@@ -68,14 +67,4 @@ public class Blaster {
     public double getPositiony(){
         return imageViewBlaster.getY();
     }
-
-    public int getTemps(){
-        return this.temps;
-    } 
-
-    
-
-   
-
-   
 }
