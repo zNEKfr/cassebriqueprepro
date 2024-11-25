@@ -8,7 +8,7 @@ public class UnbreakableBrick extends Brick {
     @Override
     protected void updateColor() {
         colordark = Color.GRAY;
-        colornodark = Color.AZURE; // Couleur fixe
+        colornodark = Color.DARKGRAY; // Couleur fixe
     }
 
     @Override
