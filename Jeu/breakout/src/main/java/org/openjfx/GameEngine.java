@@ -128,6 +128,10 @@ public class GameEngine {
     }
 
     private void handleBallCollisions() {
+        if (ball.checkRacketCollision(racket)) {
+            score += 5;
+        }
+
         if (ball.isOutOfBound()) {
             gameStarted = false;
         }
