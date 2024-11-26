@@ -40,11 +40,15 @@ public class Bonus {
     }
 
     public boolean checkCollision(Racket racket) {
-        return CollisionUtils.isColliding(
-                x - radius, y - radius, radius * 2, radius * 2,
-                racket.getXPos(), racket.getYPos(), racket.getWidth(), racket.getHeight()
+        return CollisionUtils.isCircleCollidingWithRectangle(
+                x, y, radius, // Position et rayon du cercle
+                racket.getXPos() - racket.getWidth() / 2, // Position X corrigée de la raquette (centre -> coin gauche)
+                racket.getYPos(),                         // Position Y de la raquette
+                racket.getWidth(),                        // Largeur de la raquette
+                racket.getHeight()                        // Hauteur de la raquette
         );
     }
+    
 
     public boolean isOutOfScreen(double screenHeight) {
         return y - radius > screenHeight;
