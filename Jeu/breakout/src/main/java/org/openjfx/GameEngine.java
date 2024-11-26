@@ -137,43 +137,95 @@ public class GameEngine {
         }
     }
 
+
+
     private void handleBrickCollisions() {
-        switch (brickManager.checkBrickCollision(ball)) {
-            case 0:
-                Audio.playSound("/org/openjfx/audio/casse.wav");
-                ball.reverseYSpeed();
-            Brick collidedBrick = brickManager.getLastCollidedBrick();
-            if (collidedBrick instanceof BonusBrick) {
-                score += 10;
-                Bonus bonus = ((BonusBrick) collidedBrick).generateBonus();
-                if (bonus != null) {
-                    activeBonuses.add(bonus);
-                }
-            }
-            else if (collidedBrick instanceof UnbreakableBrick){
-                score+=0;
-            }
-            else {
-                    score += 10;
-            }
-                break;
-            case 1: 
-                Audio.playSound("/org/openjfx/audio/casse.wav");
+        int collisionType = brickManager.checkBrickCollision(ball);
+        Brick collidedBrick = brickManager.getLastCollidedBrick();
+    
+        switch (collisionType) {
+            case 0: // Collision verticale, brique détruite
+                
+                System.out.println("Collision verticale, brique détruite (0)");
+                handleBonus(collidedBrick);
                 ball.reverseYSpeed();
                 break;
-            case 2:
-                Audio.playSound("/org/openjfx/audio/casse.wav");
-                ball.reverseXSpeed();
-                score += 10;
+    
+            case 1: // Collision verticale, brique non détruite
+                ball.reverseYSpeed();
+                System.out.println("Collision verticale, brique non détruite (1)");
                 break;
-            case 3:
-                Audio.playSound("/org/openjfx/audio/casse.wav");
-                ball.reverseXSpeed();
+    
+            case 2: // Collision horizontale, brique détruite
+                
+                System.out.println("2Collision horizontale, brique détruite (2)");
+                handleBonus(collidedBrick);
+                //ball.reverseYSpeed();
                 break;
+    
+            case 3: // Collision horizontale, brique non détruite
+                //ball.reverseYSpeed();
+                //System.out.println("bCollision horizontale, brique non détruite (3)");
+                break;
+    
+            case 5: ball.reverseXSpeed();
+            ball.reverseYSpeed();// Collision avec un coin, brique détruite
+            case 6: // Collision avec un coin, brique non détruite
+                ball.reverseXSpeed();
+                ball.reverseYSpeed();
+                adjustBallPositionAfterCornerCollision(ball, collidedBrick);
+                System.out.println("Collision avec un coin (" + collisionType + ")");
+                if (collisionType == 5) handleBonus(collidedBrick);
+                break;
+    
+            case 4: // Pas de collision
             default:
+                //System.out.println("Aucune collision détectée (4)");
                 break;
         }
     }
+    private void handleBonus(Brick collidedBrick) {
+        if (collidedBrick instanceof BonusBrick) {
+            score += 10;
+            Bonus bonus = ((BonusBrick) collidedBrick).generateBonus();
+            if (bonus != null) {
+                activeBonuses.add(bonus);
+            }
+        } else {
+            score += 10;
+        }
+    }
+    
+    
+
+    private void adjustBallPositionAfterCornerCollision(Ball ball, Brick brick) {
+        double ballX = ball.getXPos();
+        double ballY = ball.getYPos();
+        double radius = ball.getRadius();
+    
+        double brickX = brick.getX();
+        double brickY = brick.getY();
+        double brickWidth = brick.getWidth();
+        double brickHeight = brick.getHeight();
+    
+        // Vérifier quel coin a été touché
+        if (CollisionUtils.isCollidingCorner(ballX, ballY, radius, brickX, brickY)) {
+            ball.setXPos(brickX - 2*radius); // Coin supérieur gauche
+            ball.setYPos(brickY - 2*radius);
+        } else if (CollisionUtils.isCollidingCorner(ballX, ballY, radius, brickX + brickWidth, brickY)) {
+            ball.setXPos(brickX + brickWidth + 2*radius); // Coin supérieur droit
+            ball.setYPos(brickY - 2*radius);
+        } else if (CollisionUtils.isCollidingCorner(ballX, ballY, radius, brickX, brickY + brickHeight)) {
+            ball.setXPos(brickX - 2*radius); // Coin inférieur gauche
+            ball.setYPos(brickY + brickHeight + 2*radius);
+        } else if (CollisionUtils.isCollidingCorner(ballX, ballY, radius, brickX + brickWidth, brickY + brickHeight)) {
+            ball.setXPos(brickX + brickWidth + 2*radius); // Coin inférieur droit
+            ball.setYPos(brickY + brickHeight + 2*radius);
+        }
+    }
+    
+    
+    
 
     private void updateBonuses() {
         for (Iterator<Bonus> iterator = activeBonuses.iterator(); iterator.hasNext();) {

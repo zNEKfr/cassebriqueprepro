@@ -29,7 +29,7 @@ public class BrickManager {
             for (int j = 0; j < cols; j++) {
                 int type = levelData[i][j];
                 if (type != 0) {
-                    Brick brick = createBrick(type, j * (brickWidth + 5), i * (brickHeight + 5), brickWidth, brickHeight);
+                    Brick brick = createBrick(type, j * (brickWidth + 1), i * (brickHeight + 1), brickWidth, brickHeight);
                     bricks.add(brick);
                 }
             }
@@ -61,29 +61,66 @@ public class BrickManager {
     //0 collision verticale brique détruite; 2 collision verticale;
     //1 collision horizontale(sur le flanc) brique détruite; 3 collision horizontale(sur le flanc); 4 équivalent false
     public int checkBrickCollision(Ball ball) {
-        for (Brick brick : bricks) {
-            if (!brick.isDestroyed() && brick.checkCollision(ball)) {
-                brick.onHit();
-                lastCollidedBrick = brick;
-                if (brick.isDestroyed()) {
-                    bricks.remove(brick);
-                    return 0;
-                }else{
-                    return 1;
+        for (Brick brick : new ArrayList<>(bricks)) {
+            if (!brick.isDestroyed()) {
+                double cx = ball.getXPos();
+                double cy = ball.getYPos();
+                double radius = ball.getRadius();
+    
+                // Vérifier les collisions avec les coins
+                if (CollisionUtils.isCollidingCorner(cx, cy, radius, brick.getX(), brick.getY()) ||
+                    CollisionUtils.isCollidingCorner(cx, cy, radius, brick.getX() + brick.getWidth(), brick.getY()) ||
+                    CollisionUtils.isCollidingCorner(cx, cy, radius, brick.getX(), brick.getY() + brick.getHeight()) ||
+                    CollisionUtils.isCollidingCorner(cx, cy, radius, brick.getX() + brick.getWidth(), brick.getY() + brick.getHeight())) {
+                    ball.reverseXSpeed(); // Rebondir en diagonale
+                    ball.reverseYSpeed();
+                    brick.onHit();
+                    lastCollidedBrick = brick;
+                    if (brick.isDestroyed()) {
+                        bricks.remove(brick);
+                        System.out.println("Collision avec un coin, brique détruite");
+                        return 5; // Cas spécial pour les coins
+                    } else {
+                        System.out.println("Collision avec un coin, brique non détruite");
+                        return 6; // Cas spécial pour les coins
+                    }
                 }
-            }
-            if (!brick.isDestroyed() && brick.checkCollisionFlanc(ball)) {
-                brick.onHit();
-                if (brick.isDestroyed()) {
-                    bricks.remove(brick);
-                    return 2;
-                }else{
-                    return 3;
+    
+                // Vérifier d'abord les flancs pour les collisions horizontales
+                if (brick.checkCollisionFlanc(ball)) {
+                    brick.onHit();
+                    lastCollidedBrick = brick;
+                    if (brick.isDestroyed()) {
+                        bricks.remove(brick);
+                        System.out.println("1Collision horizontale, brique détruite (2)");
+                        return 2;
+                    } else {
+                        System.out.println("aCollision horizontale, brique non détruite (3)");
+                        return 3;
+                    }
+                }
+    
+                // Vérifier les collisions verticales
+                if (brick.checkCollision(ball)) {
+                    brick.onHit();
+                    lastCollidedBrick = brick;
+                    if (brick.isDestroyed()) {
+                        bricks.remove(brick);
+                        System.out.println("Collision verticale, brique détruite (0)");
+                        return 0;
+                    } else {
+                        System.out.println("Collision verticale, brique non détruite (1)");
+                        return 1;
+                    }
                 }
             }
         }
+    
+        //System.out.println("Aucune collision détectée (4)");
         return 4;
     }
+    
+    
     public Brick getLastCollidedBrick() {
         return lastCollidedBrick;
     }
