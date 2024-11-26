@@ -28,6 +28,11 @@ public class GameEngine {
     private String activeBonusMessage = ""; // Message du bonus actif
     private double bonusMessageDuration = 0; // Durée restante d'affichage du message
     private Blaster blaster;
+    private long levelStartTime; // Moment où le niveau commence
+    private long elapsedTime;    // Temps écoulé en secondes
+    private long displayedTime;  // Temps affiché, mis à jour une fois par seconde
+    private long bestTime = Long.MAX_VALUE; // Meilleur temps (record)
+
 
     public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton) {
         this.gc = canvas.getGraphicsContext2D();
@@ -112,6 +117,8 @@ public class GameEngine {
         score=0;
         ball.reset();
         activeBonuses.clear(); // Efface tous les bonus avant de charger le nouveau niveau
+        levelStartTime = System.currentTimeMillis(); // Enregistre le temps actuel
+        elapsedTime = 0;
     }
 
     public boolean isGameStarted() {
@@ -125,6 +132,14 @@ public class GameEngine {
         handleBrickCollisions();
         handleLevelProgression();
         updateBonuses();
+        long currentTime = System.currentTimeMillis(); // Temps actuel
+        elapsedTime = (currentTime - levelStartTime) / 1000; // Temps écoulé en secondes
+
+        // Afficher uniquement si une nouvelle seconde s'est écoulée
+        if (elapsedTime != displayedTime) {
+        displayedTime = elapsedTime;
+        System.out.println("Temps écoulé : " + displayedTime + " secondes");
+    }
     }
 
     private void handleBallCollisions() {
@@ -305,6 +320,10 @@ public class GameEngine {
         if (brickManager.areAllBricksDestroyed()) {
             gamePaused = true;
             activeBonuses.clear(); // Supprime tous les bonus actifs
+            if (elapsedTime < bestTime) {
+                bestTime = elapsedTime;
+                System.out.println("Nouveau record ! Temps : " + bestTime + " secondes");
+            }
         }
     }
 
@@ -324,6 +343,8 @@ public class GameEngine {
         gc.setTextAlign(TextAlignment.LEFT);
         gc.fillText("Score: " + score, 20, 30);
         gc.fillText("Niveau: " + currentLevel, GameSettings.WIDTH - 150, 30);
+        gc.fillText("Temps: " + displayedTime + "s", 20, 60);
+        gc.fillText("Record: " + (bestTime == Long.MAX_VALUE ? "N/A" : bestTime + "s"), 20, 90);
 
         for (Bonus bonus : activeBonuses) {
             bonus.draw(gc);
