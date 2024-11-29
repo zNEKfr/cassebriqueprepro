@@ -1,34 +1,37 @@
 package org.openjfx;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
-import javafx.scene.image.Image;
 
 public class GameEngine {
     private final GraphicsContext gc;
     private Ball ball;
     private Racket racket;
-    private final BrickManager brickManager;
-
+    private final BrickManager brickManager = BrickManager.getInstance();
     private boolean gameStarted = false;
-    private boolean gamePaused = false; // Pause spécifique pour niveaux terminés
-    private boolean paused = false; // Nouveau : pause générale
+    private boolean gamePaused = false;
+    private boolean paused = false;
     private int score = 0;
     private int currentLevel = 1;
     private final int maxLevels = 2;
+    private boolean isDarkMode;
+    private Button toggleThemeButton;
 
-    public GameEngine(Canvas canvas) {
+    public GameEngine(Canvas canvas, boolean isDarkMode,gcd . Button toggleThemeButton) {
         this.gc = canvas.getGraphicsContext2D();
         this.ball = new Ball();
         this.racket = new Racket();
-        this.brickManager = new BrickManager();
+        this.isDarkMode = isDarkMode;
+        this.toggleThemeButton = toggleThemeButton;
     }
 
     public void setRacketPosition(double x) {
@@ -38,51 +41,52 @@ public class GameEngine {
     }
 
     public void handleUserInput(String input) {
-   
-            if (paused) { // Si le jeu est déjà en pause
-                if ("pause".equals(input)) {
-                    paused = false; // Reprendre le jeu
-                } else if ("menu".equals(input)) {
-                    goToMainMenu(); // Retourner au menu principal
-                }
-            } else { // Si le jeu n'est pas en pause
-                if ("pause".equals(input)) {
-                    paused = true; // Mettre le jeu en pause
-                }
+        if (paused) {
+            if ("pause".equals(input)) {
+                paused = false;
+            } else if ("menu".equals(input)) {
+                goToMainMenu();
             }
-        
-        if (gamePaused) { // Quand le jeu est en pause (niveau terminé)
+        } else {
+            if ("pause".equals(input)) {
+                paused = true;
+            }
+        }
+
+        if (gamePaused) {
             switch (input) {
                 case "next" -> {
                     currentLevel++;
                     if (currentLevel > maxLevels) {
-                        goToMainMenu(); // Retour au menu si tous les niveaux sont terminés
+                        goToMainMenu();
                     } else {
-                        loadLevel(); // Charger le niveau suivant
+                        loadLevel();
                     }
                     gamePaused = false;
                 }
                 case "retry" -> {
-                    loadLevel(); // Recommencer le niveau
+                    loadLevel();
                     gamePaused = false;
                 }
-                case "menu" -> goToMainMenu(); // Retour au menu principal
-                case "quit" -> System.exit(0); // Quitter le jeu
+                case "menu" -> goToMainMenu();
+                case "quit" -> System.exit(0);
             }
         }
     }
-    
-private void goToMainMenu() {
-    Stage stage = (Stage) gc.getCanvas().getScene().getWindow(); // Obtenir la fenêtre actuelle
-    MainMenu mainMenu = new MainMenu();
-    try {
-        mainMenu.start(stage); // Charger le menu principal
-    } catch (Exception e) {
-        e.printStackTrace(); // Traiter les erreurs pour voir ce qui ne va pas
-    }
-}
-    
 
+    private void goToMainMenu() {
+        Stage stage = (Stage) gc.getCanvas().getScene().getWindow();
+        MainMenu mainMenu = new MainMenu();
+        try {
+            mainMenu.start(stage);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void setDarkMode(boolean isDarkMode) {
+        this.isDarkMode = isDarkMode;
+    }
 
     public void startGame() {
         gameStarted = true;
@@ -93,17 +97,18 @@ private void goToMainMenu() {
 
     public void run() {
         if (!gameStarted) {
+            toggleThemeButton.setVisible(true);
             renderStartScreen();
             return;
         }
 
         if (paused) {
-            renderPauseScreenGeneral(); // Rendu spécifique pour la pause générale
+            renderPauseScreenGeneral();
             return;
         }
 
         if (gamePaused) {
-            renderPauseScreen(); // Rendu spécifique pour les options après un niveau
+            renderPauseScreen();
             return;
         }
 
@@ -120,18 +125,13 @@ private void goToMainMenu() {
 
     private void loadLevel() {
         brickManager.resetBricks(currentLevel);
-        score=0;
+        score = 0;
         ball.reset();
     }
-
-    public boolean isGameStarted() {
-        return gameStarted;
-    } 
 
     private void updateGameLogic() {
         ball.move();
         ball.checkWallCollision();
-        handleBonusCollisions();
         handleBallCollisions();
         handleBrickCollisions();
         handleLevelProgression();
@@ -148,11 +148,25 @@ private void goToMainMenu() {
     }
 
     private void handleBrickCollisions() {
-        if (brickManager.checkBrickCollision(ball)==0) {
-            ball.reverseYSpeed();
+        int collisionType = brickManager.checkBrickCollision(ball);
+        Brick collidedBrick = brickManager.getLastCollidedBrick();
+        switch (collisionType) {
+            case 0, 1 -> ball.reverseYSpeed();
+            case 2, 3 -> ball.reverseXSpeed();
+            case 5, 6 -> {
+                ball.reverseXSpeed();
+                ball.reverseYSpeed();
+                handleBonus(collidedBrick);
+            }
+        }
+    }
+
+    private void handleBonus(Brick collidedBrick) {
+        if (collidedBrick instanceof BonusBrick) {
             score += 10;
-        }else if(brickManager.checkBrickCollision(ball)==1){
-            ball.reverseYSpeed();
+            // Ajoutez ici des actions spécifiques au bonus
+        } else {
+            score += 5;
         }
     }
 
@@ -163,92 +177,37 @@ private void goToMainMenu() {
     }
 
     private void renderScene() {
-        gc.setFill(Color.BLACK);
+        gc.setFill(isDarkMode ? Color.BLACK : Color.WHITE);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-
-        racket.draw(gc);
-        ball.draw(gc);
-        brickManager.drawBricks(gc);
-
-        gc.setFill(Color.WHITE);
-        gc.setFont(Font.font(25));
-        gc.setTextAlign(TextAlignment.LEFT);
-        gc.fillText("Score: " + score, 20, 30);
-        gc.fillText("Niveau: " + currentLevel, GameSettings.WIDTH - 150, 30);
+        racket.draw(gc, isDarkMode);
+        ball.draw(gc, isDarkMode);
+        brickManager.drawBricks(gc, isDarkMode);
     }
 
     private void renderStartScreen() {
-        gc.setFill(Color.BLACK);
+        gc.setFill(isDarkMode ? Color.BLACK : Color.WHITE);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-
-        gc.setFill(Color.WHITE);
-        gc.setFont(Font.font(25));
+        gc.setFill(isDarkMode ? Color.WHITE : Color.BLACK);
+        gc.setFont(Font.font(30));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Cliquez pour démarrer", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-    }
-
-    private void renderPauseScreen() {
-        gc.setFill(Color.BLACK);
-        gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-
-        gc.setFill(Color.WHITE);
-        gc.setFont(Font.font(25));
-        gc.setTextAlign(TextAlignment.CENTER);
-        gc.fillText("Niveau terminé !", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 3);
-        gc.fillText("Appuyez sur :", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-        gc.fillText("[N] pour le niveau suivant", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 30);
-        gc.fillText("[R] pour recommencer", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 60);
-        gc.fillText("[Q] pour quitter", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 90);
     }
 
     private void renderPauseScreenGeneral() {
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-    
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Jeu en pause", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-        gc.fillText("Appuyez sur [Espace] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
-        gc.fillText("Appuyez sur [M] pour revenir au menu principal", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 80);
     }
-    
-    
 
-    private void handleBonusCollisions() {
-    List<Bonus> toRemove = new ArrayList<>();
-    for (Bonus bonus : brickManager.getBonuses()) {
-        bonus.move();
-        if (bonus.checkRacketCollision(racket)) {
-            bonus.applyEffect(this); // Applique l'effet spécifique
-            toRemove.add(bonus);
-        } else if (bonus.isOutOfBound()) {
-            toRemove.add(bonus);
-        }
+    private void renderPauseScreen() {
+        gc.setFill(isDarkMode ? Color.BLACK : Color.WHITE);
+        gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
+        gc.setFill(isDarkMode ? Color.WHITE : Color.BLACK);
+        gc.setFont(Font.font(25));
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.fillText("Niveau terminé !", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
     }
-    brickManager.getBonuses().removeAll(toRemove);
 }
-
-
-    public Ball getBall() {
-        return ball;
-    }
-
-    public void setBall(Ball ball) {
-        this.ball = ball;
-    }
-
-    public Racket getRacket() {
-        return racket;
-    }
-
-    public void setRacket(Racket racket) {
-        this.racket = racket;
-    }
-    public void setCurrentLevel(int level) {
-        this.currentLevel = level; // Définit le niveau actuel
-        loadLevel(); // Charge le niveau correspondant
-    }
-    
-}
-

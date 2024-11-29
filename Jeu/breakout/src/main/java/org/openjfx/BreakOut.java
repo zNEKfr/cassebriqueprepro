@@ -2,54 +2,59 @@ package org.openjfx;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-public class BreakOut {
+public class BreakOut extends Application {
     private GameEngine gameEngine;
+    private boolean isDarkMode = false;
 
-    public void start(Stage stage, int level) {
+    public void start(Stage stage) throws Exception {
         Canvas canvas = new Canvas(GameSettings.WIDTH, GameSettings.HEIGHT);
-        this.gameEngine = new GameEngine(canvas);
 
-        gameEngine.setCurrentLevel(level); // Définit le niveau sélectionné
+        Button toggleThemeButton = new Button(isDarkMode ? "Mode Clair" : "Mode Sombre");
+        toggleThemeButton.setLayoutX(GameSettings.WIDTH - 585);
+        toggleThemeButton.setLayoutY(450);
+        toggleThemeButton.setOnAction(event -> {
+            isDarkMode = !isDarkMode;
+            gameEngine.setDarkMode(isDarkMode);
+            toggleThemeButton.setText(isDarkMode ? "Mode Clair" : "Mode Sombre");
+        });
 
-        // Timeline pour mettre à jour le jeu toutes les 10 ms
+        gameEngine = new GameEngine(canvas, isDarkMode, toggleThemeButton);
+
+        Pane root = new Pane();
+        root.getChildren().addAll(canvas, toggleThemeButton);
+
         Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> gameEngine.run()));
         tl.setCycleCount(Timeline.INDEFINITE);
 
-        // Gestion des interactions avec la souris
-        canvas.setOnMouseMoved(e -> gameEngine.setRacketPosition(e.getX()));
-        canvas.setOnMouseClicked(e -> {
-            if (!gameEngine.isGameStarted()) {
-                gameEngine.startGame();
-            }
-        });
-
-        // Gestion des interactions clavier
-        Scene scene = new Scene(new StackPane(canvas), GameSettings.WIDTH, GameSettings.HEIGHT);
+        Scene scene = new Scene(root, GameSettings.WIDTH, GameSettings.HEIGHT);
         scene.setOnKeyPressed(e -> handleKeyPress(e.getCode()));
-
-        // Configuration de la fenêtre
-        stage.setTitle("Breakout");
         stage.setScene(scene);
+        stage.setResizable(false);
         stage.show();
 
-        // Démarrer la boucle de jeu
         tl.play();
     }
 
     private void handleKeyPress(KeyCode code) {
         switch (code) {
-            case SPACE -> gameEngine.handleUserInput("pause"); // Pause/Unpause avec Espace
-            case M -> gameEngine.handleUserInput("menu");      // Retour au menu principal
-            case N -> gameEngine.handleUserInput("next");      // Niveau suivant
-            case R -> gameEngine.handleUserInput("retry");     // Recommencer
-            case Q -> gameEngine.handleUserInput("quit");      // Quitter le jeu
+            case SPACE -> gameEngine.handleUserInput("pause");
+            case M -> gameEngine.handleUserInput("menu");
+            case N -> gameEngine.handleUserInput("next");
+            case R -> gameEngine.handleUserInput("retry");
+            case Q -> gameEngine.handleUserInput("quit");
         }
+    }
+
+    public static void main(String[] args) {
+        launch(args);
     }
 }

@@ -15,20 +15,24 @@ public class Ball {
     private double ySpeed;
     private final int size;
     private final Random random = new Random();
+    private double radius;
+
 
     public Ball() {
         this.size = GameSettings.BALL_SIZE;
         this.xSpeed = GameSettings.INITIAL_X_SPEED;
         this.ySpeed = GameSettings.INITIAL_Y_SPEED;
+        this.radius=size/2;
+
         reset(); // Initialisation avec une position aléatoire dès la création
     }
 
     public void reset() {
         // Position x aléatoire entre les bords gauche et droit
-        xPos = random.nextInt(GameSettings.WIDTH - size);
+        xPos = GameSettings.HEIGHT / 2;
         
         // Position y proche du haut pour que la balle descende au début
-        yPos = GameSettings.HEIGHT / 4; // Par exemple, un quart de la hauteur
+        yPos = GameSettings.HEIGHT / 2; // Par exemple, un quart de la hauteur
 
         // Vitesse initiale
         xSpeed = GameSettings.INITIAL_X_SPEED * (random.nextBoolean() ? 1 : -1); // Direction aléatoire
@@ -44,42 +48,73 @@ public class Ball {
         ySpeed = -ySpeed;
     }
 
-    public boolean checkRacketCollision(Racket racket) {
-        boolean isColliding = CollisionUtils.isColliding(
-            xPos, yPos, size, size,
-            racket.getXPos() - racket.getWidth() / 2, racket.getYPos(), racket.getWidth(), racket.getHeight()
-        );
+    public void reverseXSpeed() {
+        xSpeed = -xSpeed;
+    }
 
+    public boolean checkRacketCollision(Racket racket) {
+        double ballX = xPos; // Position horizontale du centre de la balle
+        double ballY = yPos; // Position verticale du centre de la balle
+        double radius = size / 2.0; // Rayon de la balle
+    
+        boolean isColliding = CollisionUtils.isCircleCollidingWithRectangle(
+            ballX, ballY, radius,
+            racket.getXPos() - racket.getWidth() / 2, // Position X du bord gauche de la raquette
+            racket.getYPos(), // Position Y de la raquette
+            racket.getWidth(), // Largeur de la raquette
+            racket.getHeight() // Hauteur de la raquette
+        );
+    
         if (isColliding) {
             if (ySpeed > 0) {
-                ySpeed = -Math.abs(ySpeed);
+                ySpeed = -Math.abs(ySpeed); // Inverse la vitesse verticale si la balle descend
             }
-            xSpeed += Math.random() * 1.5 - 0.75;
-            yPos = racket.getYPos() - size;
+            xSpeed += Math.random() * 1.5 - 0.75; // Ajoute une variation aléatoire à la vitesse horizontale
+            yPos = racket.getYPos() - size; // Replace la balle juste au-dessus de la raquette
         }
-        
+    
         return isColliding;
     }
+    
 
     public void checkWallCollision() {
-        if (xPos <= 0 || xPos >= GameSettings.WIDTH - size) {
-            xSpeed = -xSpeed;
+        // Collision avec le mur gauche
+        if (xPos - radius <= 0) {
+            xPos = radius + 1; // Position légèrement à droite du mur gauche
+            reverseXSpeed();
         }
-        if (yPos <= 0) {
-            ySpeed = -ySpeed;
+    
+        // Collision avec le mur droit
+        if (xPos + radius >= GameSettings.WIDTH) {
+            xPos = GameSettings.WIDTH - radius - 1; // Position légèrement à gauche du mur droit
+            reverseXSpeed();
+        }
+    
+        // Collision avec le mur supérieur
+        if (yPos - radius <= 0) {
+            yPos = radius + 1; // Position légèrement en dessous du mur supérieur
+            reverseYSpeed();
         }
     }
+    
 
     public boolean isOutOfBound() {
         return yPos > GameSettings.HEIGHT;
     }
 
-    public void draw(GraphicsContext gc) {
-        RadialGradient gradient = new RadialGradient(0, 0, xPos + size / 2, yPos + size / 2, size / 2, false,
-                CycleMethod.NO_CYCLE, new Stop(0, Color.RED), new Stop(1, Color.ORANGE));
+    public void draw(GraphicsContext gc, Boolean isDarkMode) {
+        RadialGradient gradient = isDarkMode
+            ? new RadialGradient(0, 0, xPos, yPos, radius, false,
+                CycleMethod.NO_CYCLE, new Stop(0, Color.RED), new Stop(1, Color.ORANGE))
+            : new RadialGradient(0, 0, xPos, yPos, radius, false,
+                CycleMethod.NO_CYCLE, new Stop(0, Color.ORANGE), new Stop(1, Color.RED));
+    
         gc.setFill(gradient);
-        gc.fillOval(xPos, yPos, size, size);
+        gc.fillOval(xPos - radius, yPos - radius, radius * 2, radius * 2);
     }
+
+   
+    
 
     // Getters
     public int getSize() {
@@ -101,7 +136,9 @@ public class Ball {
     public double getYSpeed() {
         return ySpeed;
     }
-
+    public double getRadius() {
+        return radius;
+    }
     // Setters
     public void setXPos(double xPos) {
         this.xPos = xPos;
@@ -117,5 +154,10 @@ public class Ball {
 
     public void setYSpeed(double ySpeed) {
         this.ySpeed = ySpeed;
+    }
+
+    public void setSpeed(double ySpeed, double xSpeed) {
+        this.ySpeed = ySpeed;
+        this.xSpeed = xSpeed;
     }
 }
