@@ -160,19 +160,20 @@ public class GameEngine {
     
         switch (collisionType) {
             case 0: // Collision verticale, brique détruite
-                
+                Audio.playSound("/org/openjfx/audio/casse.wav");
                 System.out.println("Collision verticale, brique détruite (0)");
                 handleBonus(collidedBrick);
                 ball.reverseYSpeed();
                 break;
     
             case 1: // Collision verticale, brique non détruite
+                Audio.playSound("/org/openjfx/audio/casse.wav");
                 ball.reverseYSpeed();
                 System.out.println("Collision verticale, brique non détruite (1)");
                 break;
     
             case 2: // Collision horizontale, brique détruite
-                
+                Audio.playSound("/org/openjfx/audio/casse.wav");
                 System.out.println("2Collision horizontale, brique détruite (2)");
                 handleBonus(collidedBrick);
                 //ball.reverseYSpeed();
@@ -184,8 +185,10 @@ public class GameEngine {
                 break;
     
             case 5: ball.reverseXSpeed();
+            Audio.playSound("/org/openjfx/audio/casse.wav");
             ball.reverseYSpeed();// Collision avec un coin, brique détruite
             case 6: // Collision avec un coin, brique non détruite
+                Audio.playSound("/org/openjfx/audio/casse.wav");
                 ball.reverseXSpeed();
                 ball.reverseYSpeed();
                 adjustBallPositionAfterCornerCollision(ball, collidedBrick);

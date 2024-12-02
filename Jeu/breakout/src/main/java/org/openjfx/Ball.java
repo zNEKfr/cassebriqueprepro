@@ -80,18 +80,21 @@ public class Ball {
     public void checkWallCollision() {
         // Collision avec le mur gauche
         if (xPos - radius <= 0) {
+            Audio.playSound("/org/openjfx/audio/mur.wav");
             xPos = radius + 1; // Position légèrement à droite du mur gauche
             reverseXSpeed();
         }
     
         // Collision avec le mur droit
         if (xPos + radius >= GameSettings.WIDTH) {
+            Audio.playSound("/org/openjfx/audio/mur.wav");
             xPos = GameSettings.WIDTH - radius - 1; // Position légèrement à gauche du mur droit
             reverseXSpeed();
         }
     
         // Collision avec le mur supérieur
         if (yPos - radius <= 0) {
+            Audio.playSound("/org/openjfx/audio/mur.wav");
             yPos = radius + 1; // Position légèrement en dessous du mur supérieur
             reverseYSpeed();
         }
