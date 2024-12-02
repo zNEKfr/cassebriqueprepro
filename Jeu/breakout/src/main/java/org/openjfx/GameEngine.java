@@ -27,7 +27,6 @@ public class GameEngine {
     private Button toggleThemeButton;
     private String activeBonusMessage = ""; // Message du bonus actif
     private double bonusMessageDuration = 0; // Durée restante d'affichage du message
-    private Blaster blaster;
     private long levelStartTime; // Moment où le niveau commence
     private long elapsedTime;    // Temps écoulé en secondes
     private long displayedTime;  // Temps affiché, mis à jour une fois par seconde
@@ -306,15 +305,6 @@ public class GameEngine {
                 scheduleBonusReset(bonus.getDuration(), () -> brickManager.setTemporaryScoreBonus(0));
                 setBonusMessage("Score x5 10sec !");
             }
-            case Bonus.BONUS_BLASTER -> {
-                if (blaster == null) {
-                    blaster = new Blaster("/Images/Blasterimage2/");
-                }
-                blaster.setPositionx(racket.getXPos() + racket.getWidth() / 2); // Centré sur la raquette
-                blaster.setPositiony(racket.getYPos() - 50); // Juste au-dessus de la raquette
-                blaster.activerblaster(); // Activer le Blaster
-                setBonusMessage("Blaster activé !");
-            }
             default -> throw new IllegalStateException("Type de bonus inconnu : " + bonus.getType());
         }
     }
@@ -351,13 +341,6 @@ public class GameEngine {
 
         for (Bonus bonus : activeBonuses) {
             bonus.draw(gc);
-        }
-        if (blaster != null && blaster.getblasterbonus()) {
-            blaster.move(); // Déplace le Blaster
-            blaster.draw(gc); // Dessine le Blaster
-            if (blaster.isOutOfBound()) {
-                blaster.desactiverblaster(); // Désactive si hors écran
-            }
         }
 
         if (!activeBonusMessage.isEmpty()) {
