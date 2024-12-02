@@ -49,6 +49,7 @@ public abstract class Brick {
     
         if (isColliding) {
             // Si une collision est détectée avec un flanc, inverser la vitesse horizontale
+            Audio.playSound("/org/openjfx/audio/casse.wav");
             ball.reverseXSpeed();
     
             // Ajustement de la position pour éviter que la balle reste coincée
