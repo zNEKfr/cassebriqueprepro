@@ -201,17 +201,24 @@ public class GameEngine {
                 break;
         }
     }
-    private void handleBonus(Brick collidedBrick) {
-        if (collidedBrick instanceof BonusBrick) {
-            score += 10;
-            Bonus bonus = ((BonusBrick) collidedBrick).generateBonus();
-            if (bonus != null) {
-                activeBonuses.add(bonus);
-            }
-        } else {
-            score += 10;
+   /**
+ * Gère l'effet d'un bonus lorsque la balle entre en collision avec une brique.
+ *
+ * @param collidedBrick La brique avec laquelle la balle est entrée en collision.
+ *                      Si la brique est de type {@link BonusBrick}, un bonus est généré
+ *                      et ajouté à la liste des bonus actifs.
+ */
+private void handleBonus(Brick collidedBrick) {
+    if (collidedBrick instanceof BonusBrick) {
+        score += 10; // Ajoute un score pour les briques bonus
+        Bonus bonus = ((BonusBrick) collidedBrick).generateBonus();
+        if (bonus != null) {
+            activeBonuses.add(bonus); // Ajoute le bonus généré à la liste des bonus actifs
         }
+    } else {
+        score += 10; // Ajoute un score pour les autres types de briques
     }
+}
     
     
 
@@ -244,71 +251,91 @@ public class GameEngine {
     
     
 
-    private void updateBonuses() {
-        for (Iterator<Bonus> iterator = activeBonuses.iterator(); iterator.hasNext();) {
-            Bonus bonus = iterator.next();
-            bonus.update();
-    
-            if (bonus.checkCollision(racket)) {
-                activateBonus(bonus); // Applique le bonus
-                iterator.remove();    // Supprime le bonus collecté
-                continue;
-            }
-    
-            bonus.reduceDuration(0.016); // Réduit la durée du bonus (~60 FPS)
-    
-            if (bonus.isExpired() || bonus.isOutOfScreen(GameSettings.HEIGHT)) {
-                iterator.remove(); // Supprime les bonus expirés ou hors écran
-            }
+   /**
+ * Met à jour l'état des bonus actifs :
+ * - Déplace les bonus sur l'écran.
+ * - Vérifie les collisions avec la raquette et applique les bonus correspondants.
+ * - Réduit la durée des bonus et supprime ceux qui expirent ou sortent de l'écran.
+ * - Gère la durée d'affichage des messages liés aux bonus.
+ */
+private void updateBonuses() {
+    for (Iterator<Bonus> iterator = activeBonuses.iterator(); iterator.hasNext();) {
+        Bonus bonus = iterator.next();
+        bonus.update();
+
+        if (bonus.checkCollision(racket)) {
+            activateBonus(bonus); // Applique le bonus
+            iterator.remove();    // Supprime le bonus collecté
+            continue;
         }
-    
-        // Réduire la durée du message affiché
-        if (bonusMessageDuration > 0) {
-            bonusMessageDuration -= 0.016; // Réduit le temps restant pour afficher le message
-            if (bonusMessageDuration <= 0) {
-                activeBonusMessage = ""; // Efface le message après la durée
-            }
+
+        bonus.reduceDuration(0.016); // Réduit la durée du bonus (~60 FPS)
+
+        if (bonus.isExpired() || bonus.isOutOfScreen(GameSettings.HEIGHT)) {
+            iterator.remove(); // Supprime les bonus expirés ou hors écran
         }
     }
 
-    private void scheduleBonusReset(double duration, Runnable resetAction) {
-        new Thread(() -> {
-            try {
-                Thread.sleep((long) (duration * 1000)); // Convertit les secondes en millisecondes
-                resetAction.run(); // Applique la réinitialisation
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }).start();
-    }
-
-    private void activateBonus(Bonus bonus) {
-        switch (bonus.getType()) {
-            case 0 -> {
-                // Exemple : agrandir la raquette
-                racket.setWidth(racket.getWidth() + 20);
-                scheduleBonusReset(bonus.getDuration(), () -> racket.setWidth(racket.getWidth() - 20));
-                setBonusMessage("Raquette agrandie 8sec !");
-            }
-            case 1 -> {
-                // Exemple : ralentir la balle
-                ball.setSpeed(ball.getYSpeed() * 0.8, ball.getXSpeed() * 0.8);
-                scheduleBonusReset(bonus.getDuration(), () ->  ball.setSpeed(ball.getYSpeed() / 0.8, ball.getXSpeed() / 0.8));
-                setBonusMessage("Balle ralentie 5sec !");
-            }
-            case 2 -> {
-                // Exemple : augmenter le score
-                if (brickManager.checkBrickCollision(ball)==0){
-                brickManager.setTemporaryScoreBonus(brickManager.getTemporaryScoreBonus()+40); // Ajoute un bonus temporaire
-                }
-                scheduleBonusReset(bonus.getDuration(), () -> score+=brickManager.getTemporaryScoreBonus()); // Désactive après la durée
-                scheduleBonusReset(bonus.getDuration(), () -> brickManager.setTemporaryScoreBonus(0));
-                setBonusMessage("Score x5 10sec !");
-            }
-            default -> throw new IllegalStateException("Type de bonus inconnu : " + bonus.getType());
+    // Réduit la durée d'affichage du message
+    if (bonusMessageDuration > 0) {
+        bonusMessageDuration -= 0.016; // Diminue la durée restante pour afficher le message
+        if (bonusMessageDuration <= 0) {
+            activeBonusMessage = ""; // Efface le message une fois expiré
         }
     }
+}
 
+    /**
+ * Programme une réinitialisation automatique après une durée donnée.
+ *
+ * @param duration    La durée en secondes avant la réinitialisation.
+ * @param resetAction L'action à exécuter une fois la durée écoulée.
+ */
+private void scheduleBonusReset(double duration, Runnable resetAction) {
+    new Thread(() -> {
+        try {
+            Thread.sleep((long) (duration * 1000)); // Convertit les secondes en millisecondes
+            resetAction.run(); // Exécute l'action de réinitialisation
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }).start();
+}
+
+    /**
+ * Active l'effet d'un bonus collecté en fonction de son type.
+ *
+ * @param bonus Le bonus collecté.
+ *              - Type 0 : Agrandit la raquette pendant une durée donnée.
+ *              - Type 1 : Ralentit la balle pendant une durée donnée.
+ *              - Type 2 : Applique un bonus temporaire de score.
+ */
+private void activateBonus(Bonus bonus) {
+    switch (bonus.getType()) {
+        case 0 -> {
+            // Agrandit la raquette
+            racket.setWidth(racket.getWidth() + 20);
+            scheduleBonusReset(bonus.getDuration(), () -> racket.setWidth(racket.getWidth() - 20));
+            setBonusMessage("Raquette agrandie 8sec !");
+        }
+        case 1 -> {
+            // Ralentit la balle
+            ball.setSpeed(ball.getYSpeed() * 0.8, ball.getXSpeed() * 0.8);
+            scheduleBonusReset(bonus.getDuration(), () -> ball.setSpeed(ball.getYSpeed() / 0.8, ball.getXSpeed() / 0.8));
+            setBonusMessage("Balle ralentie 5sec !");
+        }
+        case 2 -> {
+            // Augmente temporairement le score
+            if (brickManager.checkBrickCollision(ball) == 0) {
+                brickManager.setTemporaryScoreBonus(brickManager.getTemporaryScoreBonus() + 40);
+            }
+            scheduleBonusReset(bonus.getDuration(), () -> score += brickManager.getTemporaryScoreBonus());
+            scheduleBonusReset(bonus.getDuration(), () -> brickManager.setTemporaryScoreBonus(0));
+            setBonusMessage("Score x5 10sec !");
+        }
+        default -> throw new IllegalStateException("Type de bonus inconnu : " + bonus.getType());
+    }
+}
     private void handleLevelProgression() {
         if (brickManager.areAllBricksDestroyed()) {
             gamePaused = true;
