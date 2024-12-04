@@ -90,8 +90,6 @@ public class Ball {
         if (isColliding) {
             // Calculer la position relative du point d'impact sur la raquette
             double ImpactZone = (ballX - (racket.getXPos() - racket.getWidth() / 2)) / racket.getWidth();
-<<<<<<< HEAD
-=======
     
             // Déterminer la zone de collision sur 9 zones
             if (ImpactZone < 1.0 / 10.0) {
@@ -120,7 +118,6 @@ public class Ball {
             // Placer la balle juste au-dessus de la raquette
             yPos = racket.getYPos() - size;
         }
->>>>>>> 67695a564e03ffbf25abe07448c73b0c9f7f33cf
     
             // Déterminer la zone de collision sur 9 zones
             if (ImpactZone < 1.0 / 10.0) {
@@ -148,7 +145,6 @@ public class Ball {
     
             // Placer la balle juste au-dessus de la raquette
             yPos = racket.getYPos() - size;
-        }
 
         return isColliding;
     }
