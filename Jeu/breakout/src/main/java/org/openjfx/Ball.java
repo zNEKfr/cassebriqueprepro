@@ -118,34 +118,6 @@ public class Ball {
             // Placer la balle juste au-dessus de la raquette
             yPos = racket.getYPos() - size;
         }
-    
-            // Déterminer la zone de collision sur 9 zones
-            if (ImpactZone < 1.0 / 10.0) {
-                xSpeed = -Math.abs(GameSettings.INITIAL_X_SPEED * 1.5);
-            } else if (ImpactZone < 2.0 / 9.0) {
-                xSpeed = -Math.abs(GameSettings.INITIAL_X_SPEED);
-            } else if (ImpactZone < 3.0 / 9.0) {
-                xSpeed = -Math.abs(GameSettings.INITIAL_X_SPEED / 1.5);
-            } else if (ImpactZone < 4.0 / 9.0) {
-                xSpeed = -Math.abs(GameSettings.INITIAL_X_SPEED / 2);
-            } else if (ImpactZone < 5.0 / 9.0) {
-                xSpeed = 0;
-            } else if (ImpactZone < 6.0 / 9.0) {
-                xSpeed = Math.abs(GameSettings.INITIAL_X_SPEED / 2);
-            } else if (ImpactZone < 7.0 / 9.0) {
-                xSpeed = Math.abs(GameSettings.INITIAL_X_SPEED / 1.5);
-            } else if (ImpactZone < 8.0 / 9.0) {
-                xSpeed = Math.abs(GameSettings.INITIAL_X_SPEED);
-            } else {
-                xSpeed = Math.abs(GameSettings.INITIAL_X_SPEED * 1.5);
-            }
-    
-            // Toujours inverser la vitesse verticale
-            ySpeed = -Math.abs(ySpeed);
-    
-            // Placer la balle juste au-dessus de la raquette
-            yPos = racket.getYPos() - size;
-
         return isColliding;
     }
 
