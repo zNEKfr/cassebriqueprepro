@@ -49,5 +49,14 @@ public class Racket {
     public void setHeight(int height) {
         this.height = height;
     }
+
+     /**
+     * Réinitialise la raquette à ses paramètres par défaut.
+     */
+    public void reset() {
+        this.xPos = GameSettings.WIDTH / 2;
+        this.width = 80;
+        this.height = 10;
+    }
 }
 
