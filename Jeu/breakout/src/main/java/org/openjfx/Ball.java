@@ -81,17 +81,41 @@ public class Ball {
 
         boolean isColliding = CollisionUtils.isCircleCollidingWithRectangle(
             ballX, ballY, radius,
-            racket.getXPos() - racket.getWidth() / 2,
-            racket.getYPos(),
-            racket.getWidth(),
-            racket.getHeight()
+            racket.getXPos() - racket.getWidth() / 2, // Position X du bord gauche de la raquette
+            racket.getYPos() - racket.getHeight() / 2, // Position Y du bord supérieur de la raquette
+            racket.getWidth(), // Largeur de la raquette
+            racket.getHeight() // Hauteur de la raquette
         );
 
         if (isColliding) {
-            if (ySpeed > 0) {
-                ySpeed = -Math.abs(ySpeed);
+            // Calculer la position relative du point d'impact sur la raquette
+            double ImpactZone = (ballX - (racket.getXPos() - racket.getWidth() / 2)) / racket.getWidth();
+    
+            // Déterminer la zone de collision sur 9 zones
+            if (ImpactZone < 1.0 / 10.0) {
+                xSpeed = -Math.abs(GameSettings.INITIAL_X_SPEED * 1.5);
+            } else if (ImpactZone < 2.0 / 9.0) {
+                xSpeed = -Math.abs(GameSettings.INITIAL_X_SPEED);
+            } else if (ImpactZone < 3.0 / 9.0) {
+                xSpeed = -Math.abs(GameSettings.INITIAL_X_SPEED / 1.5);
+            } else if (ImpactZone < 4.0 / 9.0) {
+                xSpeed = -Math.abs(GameSettings.INITIAL_X_SPEED / 2);
+            } else if (ImpactZone < 5.0 / 9.0) {
+                xSpeed = 0;
+            } else if (ImpactZone < 6.0 / 9.0) {
+                xSpeed = Math.abs(GameSettings.INITIAL_X_SPEED / 2);
+            } else if (ImpactZone < 7.0 / 9.0) {
+                xSpeed = Math.abs(GameSettings.INITIAL_X_SPEED / 1.5);
+            } else if (ImpactZone < 8.0 / 9.0) {
+                xSpeed = Math.abs(GameSettings.INITIAL_X_SPEED);
+            } else {
+                xSpeed = Math.abs(GameSettings.INITIAL_X_SPEED * 1.5);
             }
-            xSpeed += Math.random() * 1.5 - 0.75;
+    
+            // Toujours inverser la vitesse verticale
+            ySpeed = -Math.abs(ySpeed);
+    
+            // Placer la balle juste au-dessus de la raquette
             yPos = racket.getYPos() - size;
         }
 
