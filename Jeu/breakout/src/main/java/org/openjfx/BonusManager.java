@@ -1,52 +1,69 @@
 package org.openjfx;
 
-import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 
 public class BonusManager {
-    private final List<Bonus> activeBonuses = new ArrayList<>();
+    private final GameState gameState;
 
-    public void updateBonuses(Racket racket, Ball ball, double deltaTime, GameState gameState) {
-        for (Iterator<Bonus> iterator = activeBonuses.iterator(); iterator.hasNext();) {
+    public BonusManager(GameState gameState) {
+        this.gameState = gameState;
+    }
+
+    public void updateBonuses() {
+        Iterator<Bonus> iterator = gameState.getActiveBonuses().iterator();
+        while (iterator.hasNext()) {
             Bonus bonus = iterator.next();
             bonus.update();
 
-            if (bonus.checkCollision(racket)) {
-                applyBonus(bonus, gameState, racket, ball);
+            if (bonus.checkCollision(gameState.getRacket())) {
+                activateBonus(bonus);
                 iterator.remove();
                 continue;
             }
 
-            bonus.reduceDuration(deltaTime);
+            bonus.reduceDuration(0.016);
 
             if (bonus.isExpired() || bonus.isOutOfScreen(GameSettings.HEIGHT)) {
                 iterator.remove();
             }
         }
-    }
 
-    public void addBonus(Bonus bonus) {
-        activeBonuses.add(bonus);
-    }
-
-    private void applyBonus(Bonus bonus, GameState gameState, Racket racket, Ball ball) {
-        switch (bonus.getType()) {
-            case 0 -> {
-                racket.setWidth(racket.getWidth() + 20);
-                scheduleReset(() -> racket.setWidth(racket.getWidth() - 20), bonus.getDuration());
-            }
-            case 1 -> {
-                ball.setSpeed(ball.getYSpeed() * 0.8, ball.getXSpeed() * 0.8);
-                scheduleReset(() -> ball.setSpeed(ball.getYSpeed() / 0.8, ball.getXSpeed() / 0.8), bonus.getDuration());
-            }
-            case 2 -> {
-                gameState.setScore(gameState.getScore() + 50);
+        if (gameState.getBonusMessageDuration() > 0) {
+            gameState.setBonusMessageDuration(gameState.getBonusMessageDuration() - 0.016);
+            if (gameState.getBonusMessageDuration() <= 0) {
+                gameState.setActiveBonusMessage("");
             }
         }
     }
 
-    private void scheduleReset(Runnable resetAction, double duration) {
+    public void activateBonus(Bonus bonus) {
+        switch (bonus.getType()) {
+            case 0 -> {
+                // Agrandit la raquette
+                gameState.getRacket().setWidth(gameState.getRacket().getWidth() + 20);
+                scheduleBonusReset(bonus.getDuration(), () -> gameState.getRacket().setWidth(gameState.getRacket().getWidth() - 20));
+                setBonusMessage("Raquette agrandie 8sec !");
+            }
+            case 1 -> {
+                // Ralentit la balle
+                gameState.getBall().setSpeed(gameState.getBall().getYSpeed() * 0.8, gameState.getBall().getXSpeed() * 0.8);
+                scheduleBonusReset(bonus.getDuration(), () -> gameState.getBall().setSpeed(gameState.getBall().getYSpeed() / 0.8, gameState.getBall().getXSpeed() / 0.8));
+                setBonusMessage("Balle ralentie 5sec !");
+            }
+            case 2 -> {
+                // Augmente temporairement le score
+                if (gameState.getBrickManager().checkBrickCollision(gameState.getBall()) == 0) {
+                    gameState.getBrickManager().setTemporaryScoreBonus(gameState.getBrickManager().getTemporaryScoreBonus() + 40);
+                }
+                scheduleBonusReset(bonus.getDuration(), () -> gameState.setScore(gameState.getScore() + gameState.getBrickManager().getTemporaryScoreBonus()));
+                scheduleBonusReset(bonus.getDuration(), () -> gameState.getBrickManager().setTemporaryScoreBonus(0));
+                setBonusMessage("Score x5 10sec !");
+            }
+            default -> throw new IllegalStateException("Type de bonus inconnu : " + bonus.getType());
+        }
+    }
+
+    private void scheduleBonusReset(double duration, Runnable resetAction) {
         new Thread(() -> {
             try {
                 Thread.sleep((long) (duration * 1000));
@@ -57,7 +74,8 @@ public class BonusManager {
         }).start();
     }
 
-    public List<Bonus> getActiveBonuses() {
-        return activeBonuses;
+    public void setBonusMessage(String message) {
+        gameState.setActiveBonusMessage(message);
+        gameState.setBonusMessageDuration(1.5);
     }
 }
