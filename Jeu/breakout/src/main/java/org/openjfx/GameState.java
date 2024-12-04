@@ -1,31 +1,93 @@
 package org.openjfx;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class GameState {
-    private int score = 0;
-    private int currentLevel = 1;
+    // Objets du jeu
+    private Ball ball;
+    private Racket racket;
+    private BrickManager brickManager;
+    private List<Bonus> activeBonuses;
+
+    // Variables d'état
+    private boolean gameStarted;
+    private boolean gamePaused; // Pause spécifique pour niveaux terminés
+    private boolean paused;     // Pause générale
+
+    // Variables de score et de niveau
+    private int score;
+    private int currentLevel;
     private final int maxLevels = 2;
-    private boolean gameStarted = false;
-    private boolean gamePaused = false;
-    private boolean paused = false;
-    private long bestTime = Long.MAX_VALUE;
 
-    // Getters et setters pour les états du jeu
-    public int getScore() {
-        return score;
+    // Variables de temps
+    private long levelStartTime;
+    private long elapsedTime;
+    private long displayedTime;
+    private long bestTime;
+
+    // Messages et durée des bonus
+    private String activeBonusMessage;
+    private double bonusMessageDuration;
+
+    public GameState() {
+        // Initialisation des objets du jeu
+        this.ball = new Ball();
+        this.racket = new Racket();
+        this.brickManager = new BrickManager();
+        this.activeBonuses = new ArrayList<>();
+
+        // Initialisation des variables d'état
+        this.gameStarted = false;
+        this.gamePaused = false;
+        this.paused = false;
+
+        // Initialisation des scores et du temps
+        this.score = 0;
+        this.currentLevel = 1;
+        this.bestTime = Long.MAX_VALUE;
+
+        // Initialisation des messages
+        this.activeBonusMessage = "";
+        this.bonusMessageDuration = 0;
     }
 
-    public void setScore(int score) {
-        this.score = score;
+    // Getters et setters pour chaque variable
+
+    // Objets du jeu
+    public Ball getBall() {
+        return ball;
     }
 
-    public int getCurrentLevel() {
-        return currentLevel;
+    public void setBall(Ball ball) {
+        this.ball = ball;
     }
 
-    public void setCurrentLevel(int currentLevel) {
-        this.currentLevel = currentLevel;
+    public Racket getRacket() {
+        return racket;
     }
 
+    public void setRacket(Racket racket) {
+        this.racket = racket;
+    }
+
+    public BrickManager getBrickManager() {
+        return brickManager;
+    }
+
+    public void setBrickManager(BrickManager brickManager) {
+        this.brickManager = brickManager;
+    }
+
+    public List<Bonus> getActiveBonuses() {
+        return activeBonuses;
+    }
+
+    public void setActiveBonuses(List<Bonus> activeBonuses) {
+        this.activeBonuses = activeBonuses;
+    }
+
+    // Variables d'état
     public boolean isGameStarted() {
         return gameStarted;
     }
@@ -50,11 +112,74 @@ public class GameState {
         this.paused = paused;
     }
 
+    // Variables de score et de niveau
+    public int getScore() {
+        return score;
+    }
+
+    public void setScore(int score) {
+        this.score = score;
+    }
+
+    public int getCurrentLevel() {
+        return currentLevel;
+    }
+
+    public void setCurrentLevel(int currentLevel) {
+        this.currentLevel = currentLevel;
+    }
+
+    public int getMaxLevels() {
+        return maxLevels;
+    }
+
+    // Variables de temps
+    public long getLevelStartTime() {
+        return levelStartTime;
+    }
+
+    public void setLevelStartTime(long levelStartTime) {
+        this.levelStartTime = levelStartTime;
+    }
+
+    public long getElapsedTime() {
+        return elapsedTime;
+    }
+
+    public void setElapsedTime(long elapsedTime) {
+        this.elapsedTime = elapsedTime;
+    }
+
+    public long getDisplayedTime() {
+        return displayedTime;
+    }
+
+    public void setDisplayedTime(long displayedTime) {
+        this.displayedTime = displayedTime;
+    }
+
     public long getBestTime() {
         return bestTime;
     }
 
     public void setBestTime(long bestTime) {
         this.bestTime = bestTime;
+    }
+
+    // Messages et durée des bonus
+    public String getActiveBonusMessage() {
+        return activeBonusMessage;
+    }
+
+    public void setActiveBonusMessage(String activeBonusMessage) {
+        this.activeBonusMessage = activeBonusMessage;
+    }
+
+    public double getBonusMessageDuration() {
+        return bonusMessageDuration;
+    }
+
+    public void setBonusMessageDuration(double bonusMessageDuration) {
+        this.bonusMessageDuration = bonusMessageDuration;
     }
 }

@@ -1,50 +1,177 @@
 package org.openjfx;
 
 public class CollisionUtils {
-    
-    // Vérifie si deux rectangles (objets) se chevauchent
+    private final GameState gameState;
+    private final BonusManager bonusManager;
+
+    public CollisionUtils(GameState gameState, BonusManager bonusManager) {
+        this.gameState = gameState;
+        this.bonusManager = bonusManager;
+    }
+
+    /**
+     * Gère toutes les collisions dans le jeu.
+     */
+    public void handleCollisions() {
+        handleBallCollisions();
+        handleBrickCollisions();
+    }
+
+    /**
+     * Gère les collisions entre la balle et la raquette.
+     */
+    private void handleBallCollisions() {
+        Ball ball = gameState.getBall();
+        Racket racket = gameState.getRacket();
+
+        if (ball.checkRacketCollision(racket)) {
+            gameState.setScore(gameState.getScore() + 5);
+        }
+
+        if (ball.isOutOfBound()) {
+            gameState.setGameStarted(false);
+        }
+    }
+
+    /**
+     * Gère les collisions entre la balle et les briques.
+     */
+    private void handleBrickCollisions() {
+        Ball ball = gameState.getBall();
+        BrickManager brickManager = gameState.getBrickManager();
+        int collisionType = brickManager.checkBrickCollision(ball);
+        Brick collidedBrick = brickManager.getLastCollidedBrick();
+
+        switch (collisionType) {
+            case 0 -> { // Collision verticale, brique détruite
+                Audio.playSound("/org/openjfx/audio/casse.wav");
+                handleBonus(collidedBrick);
+                ball.reverseYSpeed();
+            }
+            case 1 -> { // Collision verticale, brique non détruite
+                Audio.playSound("/org/openjfx/audio/casse.wav");
+                ball.reverseYSpeed();
+            }
+            case 2 -> { // Collision horizontale, brique détruite
+                Audio.playSound("/org/openjfx/audio/casse.wav");
+                handleBonus(collidedBrick);
+                ball.reverseXSpeed();
+            }
+            case 3 -> { // Collision horizontale, brique non détruite
+                //Audio.playSound("/org/openjfx/audio/casse.wav");
+                //ball.reverseXSpeed();
+            }
+            case 5 -> { // Collision avec un coin, brique détruite
+                ball.reverseXSpeed();
+                Audio.playSound("/org/openjfx/audio/casse.wav");
+                ball.reverseYSpeed();
+                handleBonus(collidedBrick);
+                adjustBallPositionAfterCornerCollision(ball, collidedBrick);
+                System.out.println("Collision avec un coin (5)");
+            }
+            case 6 -> { // Collision avec un coin, brique non détruite
+                Audio.playSound("/org/openjfx/audio/casse.wav");
+                ball.reverseXSpeed();
+                ball.reverseYSpeed();
+                adjustBallPositionAfterCornerCollision(ball, collidedBrick);
+                System.out.println("Collision avec un coin (6)");
+            }
+            default -> {
+                // Pas de collision
+            }
+        }
+    }
+
+    /**
+     * Gère l'effet d'un bonus lorsque la balle entre en collision avec une brique.
+     *
+     * @param collidedBrick La brique avec laquelle la balle est entrée en collision.
+     */
+    private void handleBonus(Brick collidedBrick) {
+        if (collidedBrick instanceof BonusBrick) {
+            gameState.setScore(gameState.getScore() + 10); // Ajoute un score pour les briques bonus
+            Bonus bonus = ((BonusBrick) collidedBrick).generateBonus();
+            if (bonus != null) {
+                gameState.getActiveBonuses().add(bonus); // Ajoute le bonus généré à la liste des bonus actifs
+            }
+        } else {
+            gameState.setScore(gameState.getScore() + 10); // Ajoute un score pour les autres types de briques
+        }
+    }
+
+    /**
+     * Ajuste la position de la balle après une collision avec un coin.
+     */
+    private void adjustBallPositionAfterCornerCollision(Ball ball, Brick brick) {
+        double ballX = ball.getXPos();
+        double ballY = ball.getYPos();
+        double radius = ball.getRadius();
+
+        double brickX = brick.getX();
+        double brickY = brick.getY();
+        double brickWidth = brick.getWidth();
+        double brickHeight = brick.getHeight();
+
+        // Vérifier quel coin a été touché
+        if (isCollidingCorner(ballX, ballY, radius, brickX, brickY)) {
+            ball.setXPos(brickX - 2 * radius); // Coin supérieur gauche
+            ball.setYPos(brickY - 2 * radius);
+        } else if (isCollidingCorner(ballX, ballY, radius, brickX + brickWidth, brickY)) {
+            ball.setXPos(brickX + brickWidth + 2 * radius); // Coin supérieur droit
+            ball.setYPos(brickY - 2 * radius);
+        } else if (isCollidingCorner(ballX, ballY, radius, brickX, brickY + brickHeight)) {
+            ball.setXPos(brickX - 2 * radius); // Coin inférieur gauche
+            ball.setYPos(brickY + brickHeight + 2 * radius);
+        } else if (isCollidingCorner(ballX, ballY, radius, brickX + brickWidth, brickY + brickHeight)) {
+            ball.setXPos(brickX + brickWidth + 2 * radius); // Coin inférieur droit
+            ball.setYPos(brickY + brickHeight + 2 * radius);
+        }
+    }
+
+    // Méthodes utilitaires pour la détection des collisions
+
+    /**
+     * Vérifie si un cercle (balle) est en collision avec un rectangle (brique ou raquette).
+     */
     public static boolean isCircleCollidingWithRectangle(double circleX, double circleY, double radius,
+                                                         double rectX, double rectY, double rectWidth, double rectHeight) {
+        // Trouver le point le plus proche du centre du cercle dans le rectangle
+        double closestX = Math.max(rectX, Math.min(circleX, rectX + rectWidth));
+        double closestY = Math.max(rectY, Math.min(circleY, rectY + rectHeight));
+
+        // Calculer la distance entre le centre du cercle et ce point
+        double distanceX = circleX - closestX;
+        double distanceY = circleY - closestY;
+
+        // Vérifier si la distance est inférieure ou égale au rayon
+        return (distanceX * distanceX + distanceY * distanceY) <= (radius * radius);
+    }
+
+    /**
+     * Vérifie si un cercle est en collision avec les flancs gauche ou droit d'un rectangle.
+     */
+    public static boolean isCircleCollidingWithFlanc(double circleX, double circleY, double radius,
                                                      double rectX, double rectY, double rectWidth, double rectHeight) {
-    // Trouver le point le plus proche du centre du cercle dans le rectangle
-    double closestX = Math.max(rectX, Math.min(circleX, rectX + rectWidth));
-    double closestY = Math.max(rectY, Math.min(circleY, rectY + rectHeight));
+        boolean collidesWithLeft = Math.abs(circleX - rectX) <= radius
+                && circleY >= rectY && circleY <= rectY + rectHeight;
+        boolean collidesWithRight = Math.abs(circleX - (rectX + rectWidth)) <= radius
+                && circleY >= rectY && circleY <= rectY + rectHeight;
 
-    // Calculer la distance entre le centre du cercle et ce point
-    double distanceX = circleX - closestX;
-    double distanceY = circleY - closestY;
+        if (collidesWithRight) System.out.println("Collision avec le flanc droit");
+        if (collidesWithLeft) System.out.println("Collision avec le flanc gauche");
 
-    // Vérifier si la distance est inférieure ou égale au rayon
-    return (distanceX * distanceX + distanceY * distanceY) <= (radius * radius);
-}
+        return collidesWithLeft || collidesWithRight;
+    }
 
+    /**
+     * Vérifie si un cercle est en collision avec un coin d'un rectangle.
+     */
+    public static boolean isCollidingCorner(double cx, double cy, double radius,
+                                            double cornerX, double cornerY) {
+        // Calculer la distance entre le centre du cercle et le coin
+        double distance = Math.sqrt(Math.pow(cx - cornerX, 2) + Math.pow(cy - cornerY, 2));
 
-
-
-
-public static boolean isCircleCollidingWithFlanc(double circleX, double circleY, double radius,
-                                                 double rectX, double rectY, double rectWidth, double rectHeight) {
-    // Vérifier les conditions pour les flancs gauche et droit uniquement
-    boolean collidesWithLeft = Math.abs(circleX - rectX) <= radius
-            && circleY >= rectY && circleY <= rectY + rectHeight;
-    boolean collidesWithRight = Math.abs(circleX - (rectX + rectWidth)) <= radius
-            && circleY >= rectY && circleY <= rectY + rectHeight;
-if(collidesWithRight)System.out.println("droite");
-if(collidesWithLeft)System.out.println("gauche");
-    return collidesWithLeft || collidesWithRight;
-}
-
-
-
-
-
-
-
-public static boolean isCollidingCorner(double cx, double cy, double radius,
-                                        double cornerX, double cornerY) {
-    // Calculer la distance entre le centre de la balle et le coin
-    double distance = Math.sqrt(Math.pow(cx - cornerX, 2) + Math.pow(cy - cornerY, 2));
-
-    // Collision si la distance est inférieure ou égale au rayon
-    return distance <= radius;
-}
+        // Collision si la distance est inférieure ou égale au rayon
+        return distance <= radius;
+    }
 }
