@@ -28,4 +28,12 @@ tasks.withType(ProcessResources) {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
+    testImplementation ('org.junit.jupiter:junit-jupiter:5.9.3')
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "PASSED", "FAILED", "SKIPPED"
+    }
 }
