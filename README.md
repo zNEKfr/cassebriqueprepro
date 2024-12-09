@@ -19,7 +19,7 @@
 2. Clonez ce dépôt dans votre environnement local :
 ```bash
 git clone https://moule.informatique.univ-paris-diderot.fr/antonyam/cassebriqueprepro.git
-git clone 
+git clone git@moule.informatique.univ-paris-diderot.fr:antonyam/cassebriqueprepro.git (ssh)
 
 Collaborateurs
 • Leny SOKOU
