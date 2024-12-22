@@ -35,7 +35,9 @@ public class BonusManager {
             }
         }
     }
-
+    /**
+     * @return Actionne les effets du bonus.
+     */
     public void activateBonus(Bonus bonus) {
         switch (bonus.getType()) {
             case 0 -> {
@@ -47,7 +49,7 @@ public class BonusManager {
             case 1 -> {
                 // Ralentit la balle
                 gameState.getBall().setSpeed(gameState.getBall().getYSpeed() * 0.8, gameState.getBall().getXSpeed() * 0.8);
-                scheduleBonusReset(bonus.getDuration(), () -> gameState.getBall().setSpeed(gameState.getBall().getYSpeed() / 0.8, gameState.getBall().getXSpeed() / 0.8));
+                scheduleBonusReset(bonus.getDuration (), () -> gameState.getBall().setSpeed(gameState.getBall().getYSpeed() / 0.8, gameState.getBall().getXSpeed() / 0.8));
                 setBonusMessage("Balle ralentie 5sec !");
             }
             case 2 -> {
@@ -58,6 +60,11 @@ public class BonusManager {
                 scheduleBonusReset(bonus.getDuration(), () -> gameState.setScore(gameState.getScore() + gameState.getBrickManager().getTemporaryScoreBonus()));
                 scheduleBonusReset(bonus.getDuration(), () -> gameState.getBrickManager().setTemporaryScoreBonus(0));
                 setBonusMessage("Score x5 10sec !");
+            }
+            case 3->{
+                gameState.getBall().setSize(gameState.getBall().getSize()+13);
+                scheduleBonusReset(bonus.getDuration(),() -> gameState.getBall().setSize((gameState.getBall().getSize()-13)));
+                setBonusMessage("Balle agrandie 5sec !");
             }
             default -> throw new IllegalStateException("Type de bonus inconnu : " + bonus.getType());
         }

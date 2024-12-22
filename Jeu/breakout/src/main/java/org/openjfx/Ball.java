@@ -17,7 +17,7 @@ public class Ball {
     private double yPos; // Position verticale de la balle
     private double xSpeed; // Vitesse horizontale de la balle
     private double ySpeed; // Vitesse verticale de la balle
-    private final int size; // Taille de la balle
+    private  int size; // Taille de la balle
     private final Random random = new Random(); // Générateur de nombre aléatoire pour les variations
     private double radius; // Rayon de la balle
 
@@ -179,6 +179,7 @@ public class Ball {
     public int getSize() {
         return size;
     }
+     
 
     /**
      * @return La position X de la balle.
@@ -213,6 +214,13 @@ public class Ball {
      */
     public double getRadius() {
         return radius;
+    }
+    /**
+     * @return Définit la taille de la balle.
+     */
+    public void setSize(int size){
+        this.size=size;
+        this.radius = size / 2.0;
     }
 
     /**
