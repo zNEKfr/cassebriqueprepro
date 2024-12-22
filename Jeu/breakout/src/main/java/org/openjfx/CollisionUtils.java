@@ -72,7 +72,7 @@ public class CollisionUtils {
             case 6 -> { // Collision avec un coin, brique non détruite
                 Audio.playSound("/org/openjfx/audio/casse.wav");
                 ball.reverseXSpeed();
-                ball.reverseYSpeed();
+                
                 adjustBallPositionAfterCornerCollision(ball, collidedBrick);
                 System.out.println("Collision avec un coin (6)");
             }

@@ -16,7 +16,7 @@ public class Bonus {
     private final double speedY = 2; // Vitesse de descente du bonus
     private final int type; // Type d'effet du bonus
     private double duration; // Durée de l'effet du bonus en secondes
-    public static final int BONUS_TYPE_COUNT = 3; // Nombre total de types d'effets possibles
+    public static final int BONUS_TYPE_COUNT = 4; // Nombre total de types d'effets possibles
 
     /**
      * Constructeur de la classe Bonus.
@@ -35,6 +35,7 @@ public class Bonus {
             case 0 -> this.duration = 8; // Agrandissement de la raquette
             case 1 -> this.duration = 5; // Ralentissement de la balle
             case 2 -> this.duration = 10; // Augmentation du score
+            case 3 -> this.duration = 5; //Agrandissement de la balle
             default -> throw new IllegalArgumentException("Type de bonus inconnu : " + type);
         }
     }
