@@ -93,20 +93,22 @@ public abstract class Brick {
                 ball.getXPos(), ball.getYPos(), ball.getRadius(),
                 x, y, width, height
         );
-
+    
         if (isColliding) {
-            Audio.playSound("/org/openjfx/audio/casse.wav");
+            // Si une collision est détectée avec un flanc, inverser la vitesse horizontale
             ball.reverseXSpeed();
-
+    
+            // Ajustement de la position pour éviter que la balle reste coincée
             if (ball.getXPos() < x) { // Collision avec le flanc gauche
-                ball.setXPos(x - ball.getRadius() - 1);
+                ball.setXPos(x - ball.getRadius() - 1); // Positionner la balle légèrement à gauche
             } else { // Collision avec le flanc droit
-                ball.setXPos(x + width + ball.getRadius() + 1);
+                ball.setXPos(x + width + ball.getRadius() + 1); // Positionner la balle légèrement à droite
             }
         }
-
+    
         return isColliding;
     }
+
 
     // Getters
 

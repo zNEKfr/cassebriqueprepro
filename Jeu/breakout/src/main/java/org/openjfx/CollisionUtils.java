@@ -43,42 +43,47 @@ public class CollisionUtils {
         Brick collidedBrick = brickManager.getLastCollidedBrick();
 
         switch (collisionType) {
-            case 0 -> { // Collision verticale, brique détruite
-                Audio.playSound("/org/openjfx/audio/casse.wav");
-                handleBonus(collidedBrick);
-                ball.reverseYSpeed();
-            }
-            case 1 -> { // Collision verticale, brique non détruite
-                Audio.playSound("/org/openjfx/audio/casse.wav");
-                ball.reverseYSpeed();
-            }
-            case 2 -> { // Collision horizontale, brique détruite
-                Audio.playSound("/org/openjfx/audio/casse.wav");
-                handleBonus(collidedBrick);
-                ball.reverseXSpeed();
-            }
-            case 3 -> { // Collision horizontale, brique non détruite
-                //Audio.playSound("/org/openjfx/audio/casse.wav");
-                //ball.reverseXSpeed();
-            }
-            case 5 -> { // Collision avec un coin, brique détruite
+            case 0: // Collision verticale, brique détruite
                 
-                Audio.playSound("/org/openjfx/audio/casse.wav");
-                ball.reverseYSpeed();
+                System.out.println("Collision verticale, brique détruite (0)");
                 handleBonus(collidedBrick);
-                adjustBallPositionAfterCornerCollision(ball, collidedBrick);
-            }
-            case 6 -> { // Collision avec un coin, brique non détruite
-                Audio.playSound("/org/openjfx/audio/casse.wav");
-                ball.reverseXSpeed();
+                ball.reverseYSpeed();
+                break;
+    
+            case 1: // Collision verticale, brique non détruite
+                ball.reverseYSpeed();
+                System.out.println("Collision verticale, brique non détruite (1)");
+                break;
+    
+            case 2: // Collision horizontale, brique détruite
                 
+                System.out.println("2Collision horizontale, brique détruite (2)");
+                handleBonus(collidedBrick);
+                //ball.reverseYSpeed();
+                break;
+    
+            case 3: // Collision horizontale, brique non détruite
+                //ball.reverseYSpeed();
+                //System.out.println("bCollision horizontale, brique non détruite (3)");
+                break;
+    
+            case 5: ball.reverseXSpeed();
+            ball.reverseYSpeed();// Collision avec un coin, brique détruite
+            case 6: // Collision avec un coin, brique non détruite
+               
+                ball.reverseYSpeed();
                 adjustBallPositionAfterCornerCollision(ball, collidedBrick);
-            }
-            default -> {
-                // Pas de collision
-            }
+                System.out.println("Collision avec un coin (" + collisionType + ")");
+                if (collisionType == 5) handleBonus(collidedBrick);
+                break;
+    
+            case 4: // Pas de collision
+            default:
+                //System.out.println("Aucune collision détectée (4)");
+                break;
         }
     }
+
 
     /**
      * Gère l'effet d'un bonus lorsque la balle entre en collision avec une brique.
