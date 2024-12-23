@@ -55,6 +55,7 @@ public class GameEngine {
         levelManager.handleLevelProgression();
         bonusManager.updateBonuses();
         timeManager.updateTime();
+        gameState.updateBlaster();
     }
 
     // Méthodes pour interagir avec InputHandler

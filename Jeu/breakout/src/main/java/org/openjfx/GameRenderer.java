@@ -36,7 +36,9 @@ public class GameRenderer {
         gameState.getRacket().draw(gc, isDarkMode);
         gameState.getBall().draw(gc, isDarkMode);
         gameState.getBrickManager().drawBricks(gc, isDarkMode);
-
+        if (gameState.getBlaster().getblasterbonus()) {
+            gameState.getBlaster().draw(gc);
+        }
         // Afficher les informations du jeu
         gc.setFill(textColor);
         gc.setFont(Font.font(25));

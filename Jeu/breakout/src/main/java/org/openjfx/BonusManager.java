@@ -66,6 +66,11 @@ public class BonusManager {
                 scheduleBonusReset(bonus.getDuration(),() -> gameState.getBall().setSize((gameState.getBall().getSize()-13)));
                 setBonusMessage("Balle agrandie 5sec !");
             }
+            case 4 -> {
+                gameState.getBlaster().activerblaster(); // Active le blaster
+                setBonusMessage("Blaster activé pendant 5 secondes!");
+            }
+            
             default -> throw new IllegalStateException("Type de bonus inconnu : " + bonus.getType());
         }
     }
