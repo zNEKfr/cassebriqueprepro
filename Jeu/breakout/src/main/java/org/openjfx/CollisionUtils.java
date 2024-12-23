@@ -70,7 +70,7 @@ public class CollisionUtils {
             case 5: ball.reverseXSpeed();
             ball.reverseYSpeed();// Collision avec un coin, brique détruite
             case 6: // Collision avec un coin, brique non détruite
-                ball.reverseXSpeed();
+               
                 ball.reverseYSpeed();
                 adjustBallPositionAfterCornerCollision(ball, collidedBrick);
                 System.out.println("Collision avec un coin (" + collisionType + ")");
