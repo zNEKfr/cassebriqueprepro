@@ -65,7 +65,7 @@ public class GameRenderer {
     public void renderStartScreen() {
         Color backgroundColor = isDarkMode ? Color.BLACK : Color.WHITE;
         Color textColor = isDarkMode ? Color.WHITE : Color.BLACK;
-
+        gameState.getBlaster().desactiverblaster();
         gc.setFill(backgroundColor);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
         gc.setFill(textColor);
@@ -80,7 +80,7 @@ public class GameRenderer {
 
         gc.setFill(backgroundColor);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-
+        gameState.getBlaster().desactiverblaster();
         gc.setFill(textColor);
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.CENTER);
@@ -94,7 +94,6 @@ public class GameRenderer {
     public void renderPauseScreenGeneral() {
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.CENTER);
