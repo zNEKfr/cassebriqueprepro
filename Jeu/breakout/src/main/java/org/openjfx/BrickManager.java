@@ -200,4 +200,28 @@ public class BrickManager {
     public void setTemporaryScoreBonus(int temporaryScoreBonus) {
         this.temporaryScoreBonus = temporaryScoreBonus;
     }
+
+    /**
+ * Vérifie si le blaster entre en collision avec une brique et retourne la brique en collision.
+ *
+ * @param blaster Le blaster dont la collision doit être vérifiée.
+ * @return La brique en collision avec le blaster, ou null s'il n'y a pas de collision.
+ */
+public Brick checkBlasterCollision(Blaster blaster) {
+    for (Brick brick : bricks) { // Parcourt la liste des briques gérées par BrickManager
+        if (!brick.isDestroyed() && 
+            CollisionUtils.isBlasterCollidingWithBrick(blaster, brick)) {
+            return brick; // Retourne la brique en collision
+        }
+    }
+    return null; // Pas de collision
+}
+
+
+
+
+    
+    
+
+    
 }

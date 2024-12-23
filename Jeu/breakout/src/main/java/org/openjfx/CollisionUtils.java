@@ -62,19 +62,17 @@ public class CollisionUtils {
                 //ball.reverseXSpeed();
             }
             case 5 -> { // Collision avec un coin, brique détruite
-                ball.reverseXSpeed();
+                
                 Audio.playSound("/org/openjfx/audio/casse.wav");
                 ball.reverseYSpeed();
                 handleBonus(collidedBrick);
                 adjustBallPositionAfterCornerCollision(ball, collidedBrick);
-                System.out.println("Collision avec un coin (5)");
             }
             case 6 -> { // Collision avec un coin, brique non détruite
                 Audio.playSound("/org/openjfx/audio/casse.wav");
                 ball.reverseXSpeed();
                 
                 adjustBallPositionAfterCornerCollision(ball, collidedBrick);
-                System.out.println("Collision avec un coin (6)");
             }
             default -> {
                 // Pas de collision
@@ -147,6 +145,8 @@ public class CollisionUtils {
         return (distanceX * distanceX + distanceY * distanceY) <= (radius * radius);
     }
 
+    
+
     /**
      * Vérifie si un cercle est en collision avec les flancs gauche ou droit d'un rectangle.
      */
@@ -157,8 +157,7 @@ public class CollisionUtils {
         boolean collidesWithRight = Math.abs(circleX - (rectX + rectWidth)) <= radius
                 && circleY >= rectY && circleY <= rectY + rectHeight;
 
-        if (collidesWithRight) System.out.println("Collision avec le flanc droit");
-        if (collidesWithLeft) System.out.println("Collision avec le flanc gauche");
+        
 
         return collidesWithLeft || collidesWithRight;
     }
@@ -174,4 +173,33 @@ public class CollisionUtils {
         // Collision si la distance est inférieure ou égale au rayon
         return distance <= radius;
     }
+
+
+
+    /**
+ * Vérifie si le blaster entre en collision avec une brique.
+ *
+ * @param blaster Le blaster dont la collision doit être vérifiée.
+ * @param brick   La brique avec laquelle vérifier la collision.
+ * @return true si le blaster est en collision avec la brique, sinon false.
+ */
+public static boolean isBlasterCollidingWithBrick(Blaster blaster, Brick brick) {
+    double blasterX = blaster.getPositionx();
+    double blasterY = blaster.getPositiony();
+    double blasterWidth = 30;  // Ajoutez une méthode pour obtenir la largeur
+    double blasterHeight = 100; // Ajoutez une méthode pour obtenir la hauteur
+
+    double brickX = brick.getX();
+    double brickY = brick.getY();
+    double brickWidth = brick.getWidth();
+    double brickHeight = brick.getHeight();
+
+    // Vérification de l'intersection entre les deux rectangles
+    return blasterX < brickX + brickWidth &&
+           blasterX + blasterWidth > brickX &&
+           blasterY < brickY + brickHeight-60 &&
+           blasterY + blasterHeight > brickY;
+}
+
+
 }

@@ -9,6 +9,8 @@ public class GameState {
     private Racket racket;
     private BrickManager brickManager;
     private List<Bonus> activeBonuses;
+    private final Blaster blaster = new Blaster("/Images/Blasterimage2/");
+
 
     // Variables d'état
     private boolean gameStarted;
@@ -110,6 +112,25 @@ public class GameState {
 
     public void setPaused(boolean paused) {
         this.paused = paused;
+    }
+
+    public void activateBlaster() {
+        if (!blaster.getblasterbonus()) { // N'active que si le blaster est inactif
+            blaster.resetToRacketPosition(racket); // Réinitialise à la position de la raquette
+            blaster.activerblaster(); // Active le blaster
+        }
+    }
+    public void updateBlaster() {
+        if (blaster.getblasterbonus()) { // Vérifie si le blaster est actif
+            blaster.update(brickManager, racket); // Passe également la raquette pour le recentrage
+        }
+    }
+    
+    
+    
+
+    public Blaster getBlaster() {
+        return blaster;
     }
 
     // Variables de score et de niveau
