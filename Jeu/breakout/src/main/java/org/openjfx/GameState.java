@@ -20,7 +20,7 @@ public class GameState {
     // Variables de score et de niveau
     private int score;
     private int currentLevel;
-    private final int maxLevels = 2;
+    private final int maxLevels = 10;
 
     // Variables de temps
     private long levelStartTime;
