@@ -18,7 +18,6 @@ public class LevelManager {
 
     public void resetGame() {
         gameState.setScore(0);
-        gameState.setCurrentLevel(1);
         loadLevel();
         gameState.getBall().reset();
     }
