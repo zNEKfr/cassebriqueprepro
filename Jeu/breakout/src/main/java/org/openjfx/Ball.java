@@ -88,6 +88,8 @@ public class Ball {
         );
 
         if (isColliding) {
+
+            Audio.playSound("/org/openjfx/audio/rebondraquet.wav");
             // Calculer la position relative du point d'impact sur la raquette
             double ImpactZone = (ballX - (racket.getXPos() - racket.getWidth() / 2)) / racket.getWidth();
     
