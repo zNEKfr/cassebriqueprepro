@@ -98,8 +98,9 @@ public class GameRenderer {
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Jeu en pause", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
-        gc.fillText("Appuyez sur [P] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
-        gc.fillText("Appuyez sur [H] pour retourner à l'accueil", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 80); // Ajouté
+        gc.fillText("Appuyez sur [P] ou [ESPACE] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
+        gc.fillText("Appuyez sur [H] pour retourner à l'accueil", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 80);
+        gc.fillText("Appuyez sur [Q] pour quitter", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 120); // Ajouté
     }
     
 }

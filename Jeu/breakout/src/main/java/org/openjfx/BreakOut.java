@@ -70,13 +70,13 @@ public class BreakOut extends Application {
      tl.play();
  }
  
- private void handleKeyPress(KeyCode code) {
+    private void handleKeyPress(KeyCode code) {
     switch (code) {
-        case P -> gameEngine.handleUserInput("pause");
+        case P, SPACE -> gameEngine.handleUserInput("pause"); // Inclure SPACE pour la mise en pause
         case N -> gameEngine.handleUserInput("next");
         case R -> gameEngine.handleUserInput("retry");
         case Q -> gameEngine.handleUserInput("quit");
-        case H -> gameEngine.handleUserInput("home"); // Ajouté
+        case H -> gameEngine.handleUserInput("home");
         default -> throw new IllegalArgumentException("Unexpected value: " + code);
     }
 }
