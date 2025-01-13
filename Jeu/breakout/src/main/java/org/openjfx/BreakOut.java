@@ -70,19 +70,17 @@ public class BreakOut extends Application {
      tl.play();
  }
  
-    private void handleKeyPress(KeyCode code) {
-        switch (code) {
-            case P -> // Pause/Resume
-                gameEngine.handleUserInput("pause");
-            case N -> // Niveau suivant
-                gameEngine.handleUserInput("next");
-            case R -> // Recommencer le niveau
-                gameEngine.handleUserInput("retry");
-            case Q -> // Quitter le jeu
-                gameEngine.handleUserInput("quit");
-            default -> throw new IllegalArgumentException("Unexpected value: " + code);
-        }
+ private void handleKeyPress(KeyCode code) {
+    switch (code) {
+        case P -> gameEngine.handleUserInput("pause");
+        case N -> gameEngine.handleUserInput("next");
+        case R -> gameEngine.handleUserInput("retry");
+        case Q -> gameEngine.handleUserInput("quit");
+        case H -> gameEngine.handleUserInput("home"); // Ajouté
+        default -> throw new IllegalArgumentException("Unexpected value: " + code);
     }
+}
+
  
     public static void main(String[] args) {
         launch(args);
