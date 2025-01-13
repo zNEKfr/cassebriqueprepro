@@ -91,4 +91,16 @@ public class GameEngine {
         gameState.getRacket().reset();  // Réinitialise la raquette
         gameState.getBall().reset();    // Réinitialise la balle
     }
+    public void startGameAtLevel(int level) {
+        gameState.setGameStarted(true);  // Démarrer le jeu
+        gameState.setGamePaused(false); // Débloquer le jeu
+        gameState.setPaused(false);     // Désactiver la pause
+        gameState.setCurrentLevel(level); // Fixer le niveau choisi
+        levelManager.loadLevel();
+    
+        levelManager.resetGame();       // Réinitialiser les composants du jeu
+        gameState.getRacket().reset();
+        gameState.getBall().reset();
+    }
+    
 }

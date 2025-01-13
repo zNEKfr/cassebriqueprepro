@@ -2,6 +2,7 @@ package org.openjfx;
 
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -31,7 +32,8 @@ public Scene createMainMenu(Stage stage, GameEngine gameEngine) {
     });
 
     chooseLevelButton.setOnAction(e -> {
-        // Ajouter la logique pour choisir le niveau
+        Scene levelSelectionScene = createLevelSelectionMenu(stage, gameEngine);
+        stage.setScene(levelSelectionScene);
         System.out.println("Fonctionnalité: Choisir le niveau");
     });
 
@@ -49,4 +51,44 @@ public Scene createMainMenu(Stage stage, GameEngine gameEngine) {
 
     return new Scene(menuLayout, GameSettings.WIDTH, GameSettings.HEIGHT);
 }
+public Scene createLevelSelectionMenu(Stage stage, GameEngine gameEngine) {
+    VBox levelSelectionLayout = new VBox(20);
+    levelSelectionLayout.setStyle("-fx-alignment: center; -fx-background-color: #333;");
+
+    Label title = new Label("Choisissez un niveau");
+    title.setStyle("-fx-font-size: 24px; -fx-text-fill: white;");
+
+    // Ajout des boutons pour les niveaux
+    for (int i = 1; i <= 10; i++) {
+        int level = i; // Capture du niveau
+        Button levelButton = new Button("Niveau " + i);
+        levelButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
+        levelButton.setOnAction(e -> {
+            // Définir le niveau sélectionné
+            gameEngine.startGameAtLevel(level);
+            Pane gamePane = new Pane(gameEngine.getCanvas());
+            Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
+
+            // Gestion des interactions clavier
+            gameScene.setOnKeyPressed(event -> stage.getScene().getOnKeyPressed().handle(event));
+
+            // Passer à la scène du jeu
+            stage.setScene(gameScene);
+        });
+        levelSelectionLayout.getChildren().add(levelButton);
+    }
+
+    Button backButton = new Button("Retour au menu principal");
+    backButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
+    backButton.setOnAction(e -> {
+        // Retour au menu principal
+        Scene mainMenuScene = createMainMenu(stage, gameEngine);
+        stage.setScene(mainMenuScene);
+    });
+
+    levelSelectionLayout.getChildren().addAll(title, backButton);
+
+    return new Scene(levelSelectionLayout, GameSettings.WIDTH, GameSettings.HEIGHT);
+}
+
 }
