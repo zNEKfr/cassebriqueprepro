@@ -10,7 +10,7 @@ public class InputHandler {
     }
 
     public void handleUserInput(String input) {
-        if (gameState.isGamePaused()) {
+        if (gameState.isGamePaused() || gameState.isPaused()) { // Inclure aussi la pause générale
             switch (input) {
                 case "next" -> {
                     gameState.setCurrentLevel(gameState.getCurrentLevel() + 1);
@@ -26,12 +26,19 @@ public class InputHandler {
                     gameState.setGamePaused(false);
                 }
                 case "quit" -> System.exit(0);
+                case "home" -> { // Ajouté
+                    gameState.setGameStarted(false);
+                    gameState.setPaused(false);
+                    gameState.setGamePaused(false);
+                    // Autres actions pour réinitialiser si nécessaire
+                }
             }
         }
         if ("pause".equals(input)) {
             gameState.setPaused(!gameState.isPaused());
         }
     }
+    
 
     public void setRacketPosition(double x) {
         if (!gameState.isPaused() && !gameState.isGamePaused()) {

@@ -1,5 +1,6 @@
 package org.openjfx;
 
+import javafx.scene.Parent;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 
@@ -13,8 +14,10 @@ public class GameEngine {
     private final TimeManager timeManager;
     private boolean isDarkMode;
     private final Button toggleThemeButton;
+    private final Canvas canvas;
 
     public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton) {
+        this.canvas=canvas;
         this.isDarkMode = isDarkMode;
         this.toggleThemeButton = toggleThemeButton;
         this.gameState = new GameState();
@@ -72,9 +75,11 @@ public class GameEngine {
         this.isDarkMode = isDarkMode;
         gameRenderer.setDarkMode(isDarkMode);
     }
-
     public boolean isGameStarted() {
         return gameState.isGameStarted();
+    }
+    public Canvas getCanvas() {
+        return canvas;
     }
 
     public void startGame() {
@@ -82,5 +87,19 @@ public class GameEngine {
         gameState.setGamePaused(false);
         gameState.setPaused(false);
         levelManager.resetGame();
+        gameState.getRacket().reset();  // Réinitialise la raquette
+        gameState.getBall().reset();    // Réinitialise la balle
     }
+    public void startGameAtLevel(int level) {
+        gameState.setGameStarted(true);  // Démarrer le jeu
+        gameState.setGamePaused(false); // Débloquer le jeu
+        gameState.setPaused(false);     // Désactiver la pause
+        gameState.setCurrentLevel(level); // Fixer le niveau choisi
+        levelManager.loadLevel();
+    
+        levelManager.resetGame();       // Réinitialiser les composants du jeu
+        gameState.getRacket().reset();
+        gameState.getBall().reset();
+    }
+    
 }
