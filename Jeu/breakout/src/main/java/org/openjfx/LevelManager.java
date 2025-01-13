@@ -8,7 +8,10 @@ public class LevelManager {
     }
 
     public void loadLevel() {
+
         gameState.getBrickManager().resetBricks(gameState.getCurrentLevel());
+        int currentLevel= gameState.getCurrentLevel();
+        int [][] levelData=Level.getLevel(currentLevel);
         gameState.setScore(0);
         gameState.getBall().reset();
         gameState.getActiveBonuses().clear();
