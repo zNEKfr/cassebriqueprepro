@@ -99,5 +99,7 @@ public class GameRenderer {
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Jeu en pause", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
         gc.fillText("Appuyez sur [P] pour reprendre", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 40);
+        gc.fillText("Appuyez sur [H] pour retourner à l'accueil", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 80); // Ajouté
     }
+    
 }
