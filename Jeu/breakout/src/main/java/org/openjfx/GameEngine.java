@@ -86,7 +86,6 @@ public class GameEngine {
         gameState.setGameStarted(true);
         gameState.setGamePaused(false);
         gameState.setPaused(false);
-        gameState.setCurrentLevel(1);
         levelManager.resetGame();
         gameState.getRacket().reset();  // Réinitialise la raquette
         gameState.getBall().reset();    // Réinitialise la balle
