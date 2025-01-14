@@ -1,4 +1,6 @@
-package org.openjfx;
+package org.openjfx.Controller;
+
+import org.openjfx.Model.Level;
 
 public class LevelManager {
     private final GameState gameState;

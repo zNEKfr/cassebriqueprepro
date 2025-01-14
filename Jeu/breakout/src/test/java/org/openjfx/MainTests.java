@@ -6,6 +6,9 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.openjfx.Controller.GameEngine;
+import org.openjfx.View.MainMenu;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MainTests {
@@ -56,6 +59,3 @@ public class MainTests {
         assertNotNull(app, "L'instance de BreakOut ne doit pas être null.");
     }
 }
-
-
-

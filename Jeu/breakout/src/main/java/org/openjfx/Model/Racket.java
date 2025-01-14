@@ -1,4 +1,6 @@
-package org.openjfx;
+package org.openjfx.Model;
+
+import org.openjfx.GameSettings;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;

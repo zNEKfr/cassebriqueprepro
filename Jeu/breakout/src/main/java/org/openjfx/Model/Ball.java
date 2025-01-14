@@ -1,6 +1,10 @@
-package org.openjfx;
+package org.openjfx.Model;
 
 import java.util.Random;
+
+import org.openjfx.Controller.Audio;
+import org.openjfx.Controller.CollisionUtils;
+import org.openjfx.GameSettings;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
