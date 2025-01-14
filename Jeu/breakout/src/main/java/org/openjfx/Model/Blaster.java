@@ -1,4 +1,9 @@
-package org.openjfx;
+package org.openjfx.Model;
+
+import org.openjfx.Controller.BrickManager;
+import org.openjfx.GameSettings;
+import org.openjfx.Model.Brick.Brick;
+import org.openjfx.View.ImageViewBlaster;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;

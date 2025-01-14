@@ -1,7 +1,16 @@
-package org.openjfx;
+package org.openjfx.Controller;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import org.openjfx.GameSettings;
+import org.openjfx.Model.Ball;
+import org.openjfx.Model.Blaster;
+import org.openjfx.Model.Brick.BonusBrick;
+import org.openjfx.Model.Brick.Brick;
+import org.openjfx.Model.Brick.StandardBrick;
+import org.openjfx.Model.Brick.UnbreakableBrick;
+import org.openjfx.Model.Level;
 
 import javafx.scene.canvas.GraphicsContext;
 
@@ -13,7 +22,7 @@ import javafx.scene.canvas.GraphicsContext;
 public class BrickManager {
     private static BrickManager instance; // Instance unique pour le singleton
     private Brick lastCollidedBrick; // Dernière brique en collision
-    private final List<Brick> bricks = new ArrayList<>(); // Liste des briques du niveau actuel
+    public final List<Brick> bricks = new ArrayList<>(); // Liste des briques du niveau actuel
     private int temporaryScoreBonus = 0; // Bonus temporaire accordé pour certaines collisions
 
     /**
