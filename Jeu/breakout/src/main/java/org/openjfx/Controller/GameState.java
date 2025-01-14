@@ -1,7 +1,12 @@
-package org.openjfx;
+package org.openjfx.Controller;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import org.openjfx.Model.Ball;
+import org.openjfx.Model.Blaster;
+import org.openjfx.Model.Bonus;
+import org.openjfx.Model.Racket;
 
 public class GameState {
     // Objets du jeu

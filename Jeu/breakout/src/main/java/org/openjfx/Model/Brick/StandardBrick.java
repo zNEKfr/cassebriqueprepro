@@ -1,4 +1,4 @@
-package org.openjfx;
+package org.openjfx.Model.Brick;
 
 import javafx.scene.paint.Color;
 

@@ -1,6 +1,10 @@
-package org.openjfx;
+package org.openjfx.Controller;
 
 import java.util.Iterator;
+
+import org.openjfx.GameSettings;
+import org.openjfx.Model.Bonus;
+
 
 public class BonusManager {
     private final GameState gameState;
