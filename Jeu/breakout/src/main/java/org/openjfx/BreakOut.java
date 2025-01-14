@@ -32,7 +32,7 @@ public class BreakOut extends Application {
      toggleThemeButton.setStyle("-fx-background-color: transparent; -fx-border-color: #465a0d; -fx-text-fill: #465a0d; -fx-font-weight: bold; -fx-font-size: 20px;");
  
      // Initialisation du moteur de jeu
-     this.gameEngine = new GameEngine(canvas, isDarkMode, toggleThemeButton);
+     this.gameEngine = new GameEngine(canvas, isDarkMode, toggleThemeButton,stage);
  
      // Timeline pour mettre à jour le jeu toutes les 10 ms
      Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> gameEngine.run()));
@@ -49,10 +49,11 @@ public class BreakOut extends Application {
              Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
  
              // Gestion des interactions clavier
-             gameScene.setOnKeyPressed(event -> handleKeyPress(event.getCode()));
+             gameEngine.setupInputHandling(gameScene); // Configure les événements clavier
  
              // Applique la nouvelle scène au stage
              stage.setScene(gameScene);
+             gameScene.getRoot().requestFocus(); // Redonne le focus
          }
      });
  

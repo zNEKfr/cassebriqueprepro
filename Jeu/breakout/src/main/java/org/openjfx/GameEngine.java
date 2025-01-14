@@ -1,8 +1,10 @@
 package org.openjfx;
 
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
+import javafx.stage.Stage;
 
 public class GameEngine {
     private final GameState gameState;
@@ -16,17 +18,18 @@ public class GameEngine {
     private final Button toggleThemeButton;
     private final Canvas canvas;
 
-    public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton) {
+    public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton,Stage stage) {
         this.canvas=canvas;
         this.isDarkMode = isDarkMode;
         this.toggleThemeButton = toggleThemeButton;
         this.gameState = new GameState();
+        this.gameState.setGameEngine(this);
 
         this.gameRenderer = new GameRenderer(canvas.getGraphicsContext2D(), gameState, isDarkMode, toggleThemeButton);
         this.levelManager = new LevelManager(gameState);
         this.bonusManager = new BonusManager(gameState);
         this.collisionUtils = new CollisionUtils(gameState, bonusManager);
-        this.inputHandler = new InputHandler(gameState, levelManager);
+        this.inputHandler = new InputHandler(gameState, levelManager,stage);
         this.timeManager = new TimeManager(gameState);
     }
 
@@ -43,7 +46,7 @@ public class GameEngine {
         }
 
         if (gameState.isGamePaused()) {
-            gameRenderer.renderPauseScreen();
+            gameRenderer.renderPauseScreenGeneral();
             return;
         }
 
@@ -68,6 +71,20 @@ public class GameEngine {
 
     public void handleUserInput(String input) {
         inputHandler.handleUserInput(input);
+    }
+
+
+    public void setupInputHandling(Scene scene) {
+        scene.setOnKeyPressed(event -> {
+            switch (event.getCode()) {
+                case P, SPACE -> handleUserInput("pause");
+                case N -> handleUserInput("next");
+                case R -> handleUserInput("retry");
+                case Q -> handleUserInput("quit");
+                case H -> handleUserInput("home");
+                default -> System.out.println("Key not handled: " + event.getCode());
+            }
+        });
     }
 
     // Méthodes pour configurer le mode sombre
