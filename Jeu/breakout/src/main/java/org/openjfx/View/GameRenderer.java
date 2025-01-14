@@ -1,4 +1,8 @@
-package org.openjfx;
+package org.openjfx.View;
+
+import org.openjfx.Controller.GameState;
+import org.openjfx.GameSettings;
+import org.openjfx.Model.Bonus;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;

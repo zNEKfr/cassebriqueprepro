@@ -4,6 +4,11 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openjfx.Controller.BrickManager;
+import org.openjfx.Model.Blaster;
+import org.openjfx.Model.Racket;
+import org.openjfx.Model.Brick.Brick;
+import org.openjfx.Model.Brick.StandardBrick;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -72,7 +77,7 @@ class BlasterTest {
         // Ajouter une brique directement dans le BrickManager
         Brick brick = new StandardBrick(400, 200, 50, 20, 1);
         brickManager.resetBricks(1); // Supposons que cette méthode ajoute les briques au BrickManager
-        brickManager.getBricks().add(brick);
+        brickManager.bricks.add(brick);
 
         blaster.setPositionx(400);
         blaster.setPositiony(200);

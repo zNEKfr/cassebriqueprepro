@@ -1,6 +1,7 @@
-package org.openjfx;
+package org.openjfx.Controller;
 
-import javafx.scene.Parent;
+import org.openjfx.View.GameRenderer;
+
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 

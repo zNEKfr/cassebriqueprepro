@@ -1,4 +1,7 @@
-package org.openjfx;
+package org.openjfx.View;
+
+import org.openjfx.Controller.GameEngine;
+import org.openjfx.GameSettings;
 
 import javafx.scene.Scene;
 import javafx.scene.control.Button;

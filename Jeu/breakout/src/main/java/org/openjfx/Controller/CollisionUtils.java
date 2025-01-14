@@ -1,4 +1,11 @@
-package org.openjfx;
+package org.openjfx.Controller;
+
+import org.openjfx.Model.Ball;
+import org.openjfx.Model.Blaster;
+import org.openjfx.Model.Bonus;
+import org.openjfx.Model.Brick.BonusBrick;
+import org.openjfx.Model.Brick.Brick;
+import org.openjfx.Model.Racket;
 
 public class CollisionUtils {
     private final GameState gameState;
@@ -91,9 +98,9 @@ public class CollisionUtils {
      * @param collidedBrick La brique avec laquelle la balle est entrée en collision.
      */
     private void handleBonus(Brick collidedBrick) {
-        if (collidedBrick instanceof BonusBrick) {
+        if (collidedBrick instanceof BonusBrick bonusBrick) {
             gameState.setScore(gameState.getScore() + 10); // Ajoute un score pour les briques bonus
-            Bonus bonus = ((BonusBrick) collidedBrick).generateBonus();
+            Bonus bonus = (Bonus) bonusBrick.generateBonus();
             if (bonus != null) {
                 gameState.getActiveBonuses().add(bonus); // Ajoute le bonus généré à la liste des bonus actifs
             }

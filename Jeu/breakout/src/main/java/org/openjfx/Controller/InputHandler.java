@@ -1,4 +1,4 @@
-package org.openjfx;
+package org.openjfx.Controller;
 
 public class InputHandler {
     private final GameState gameState;

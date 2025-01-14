@@ -1,11 +1,16 @@
 package org.openjfx;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openjfx.Controller.BrickManager;
+import org.openjfx.Model.Ball;
+import org.openjfx.Model.Brick.Brick;
 
 class BrickManagerUtilTest {
 
@@ -39,7 +44,7 @@ class BrickManagerUtilTest {
     @Test
     void testAreAllBricksDestroyed() {
         brickManager.resetBricks(1);
-        brickManager.bricks.forEach(brick -> brick.setDestroyed(true));
+        brickManager.bricks.forEach(brick -> brick.setHealth(0));
 
         assertTrue(brickManager.areAllBricksDestroyed());
     }

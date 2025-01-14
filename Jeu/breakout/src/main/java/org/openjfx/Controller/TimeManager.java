@@ -1,4 +1,4 @@
-package org.openjfx;
+package org.openjfx.Controller;
 
 public class TimeManager {
     private final GameState gameState;

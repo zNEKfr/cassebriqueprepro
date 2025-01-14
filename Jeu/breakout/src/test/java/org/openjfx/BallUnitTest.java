@@ -2,6 +2,7 @@ package org.openjfx;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openjfx.Model.Ball;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -1,4 +1,7 @@
-package org.openjfx;
+package org.openjfx.Model.Brick;
+
+import org.openjfx.Controller.CollisionUtils;
+import org.openjfx.Model.Ball;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -146,5 +149,13 @@ public abstract class Brick {
      */
     public int getHeight() {
         return height;
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public void setHealth(int health) {
+        this.health = health;
     }
 }

@@ -1,4 +1,4 @@
-package org.openjfx;
+package org.openjfx.Model;
 public class Level {
     // Matrices représentant les niveaux
     private static final int[][] LEVEL_1 = {
