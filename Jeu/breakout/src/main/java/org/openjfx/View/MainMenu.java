@@ -10,94 +10,212 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-public class MainMenu{
-public Scene createMainMenu(Stage stage, GameEngine gameEngine) {
-    VBox menuLayout = new VBox(20); // Espacement entre les boutons
-    menuLayout.setStyle("-fx-alignment: center; -fx-background-color: #333;");
+public class MainMenu {
 
-    Button startGameButton = new Button("Démarrer une partie");
-    Button chooseLevelButton = new Button("Choisir le niveau");
-    Button localMultiplayerButton = new Button("Multijoueur local");
-    Button settingsButton = new Button("Réglages");
+    public Scene createMainMenu(Stage stage, GameEngine gameEngine) {
+        VBox menuLayout = new VBox(30); // Augmentation de l'espacement entre les boutons
+        menuLayout.setStyle("-fx-alignment: center; " +
+                "-fx-background-color: black; " +
+                "-fx-padding: 0; -fx-height: 100vh; -fx-overflow: hidden;");
 
-    // Styles pour les boutons
-    startGameButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
-    chooseLevelButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
-    localMultiplayerButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
-    settingsButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
+        Button startGameButton = new Button("Démarrer une partie");
+        Button chooseLevelButton = new Button("Choisir le niveau");
+        Button localMultiplayerButton = new Button("Multijoueur local");
+        Button settingsButton = new Button("Réglages");
 
-    // Actions des boutons
-    startGameButton.setOnAction(e -> {
-        gameEngine.startGame(); // Démarre la partie
-        Pane gamePane = new Pane(gameEngine.getCanvas());
-        Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
-        gameEngine.setupInputHandling(gameScene); // Configure les événements clavier
-        stage.setScene(gameScene);
-        gameScene.getRoot().requestFocus();
-    });
+        // Styles des boutons
+        String buttonStyle = "-fx-background-color: black; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: #0000FF; " +
+                "-fx-border-width: 3px; " +
+                "-fx-border-radius: 15px; " +
+                "-fx-padding: 20px 40px; " +
+                "-fx-font-size: 1.7rem; " +
+                "-fx-font-family: 'Press Start 2P'; " +
+                "-fx-cursor: hand; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0, 0, 255, 0.75), 10, 0, 0, 0);";
 
-    chooseLevelButton.setOnAction(e -> {
-        Scene levelSelectionScene = createLevelSelectionMenu(stage, gameEngine);
-        stage.setScene(levelSelectionScene);
-        System.out.println("Fonctionnalité: Choisir le niveau");
-    });
+        startGameButton.setStyle(buttonStyle);
+        chooseLevelButton.setStyle(buttonStyle);
+        localMultiplayerButton.setStyle(buttonStyle);
+        settingsButton.setStyle(buttonStyle);
 
-    localMultiplayerButton.setOnAction(e -> {
-        // Ajouter la logique pour le multijoueur
-        System.out.println("Fonctionnalité: Multijoueur local");
-    });
+        startGameButton.setOnMouseEntered(e -> startGameButton.setStyle("-fx-background-color: #0000FF; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: #0000FF; " +
+                "-fx-border-width: 3px; " +
+                "-fx-border-radius: 15px; " +
+                "-fx-padding: 20px 40px; " +
+                "-fx-font-size: 1.7rem; " +
+                "-fx-font-family: 'Press Start 2P'; " +
+                "-fx-cursor: hand; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0, 0, 255, 1), 20, 0, 0, 0);"));
+        startGameButton.setOnMouseExited(e -> startGameButton.setStyle(buttonStyle));
 
-    settingsButton.setOnAction(e -> {
-        // Ajouter la logique pour les réglages
-        System.out.println("Fonctionnalité: Réglages");
-    });
+        chooseLevelButton.setOnMouseEntered(e -> chooseLevelButton.setStyle("-fx-background-color: #0000FF; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: #0000FF; " +
+                "-fx-border-width: 3px; " +
+                "-fx-border-radius: 15px; " +
+                "-fx-padding: 20px 40px; " +
+                "-fx-font-size: 1.7rem; " +
+                "-fx-font-family: 'Press Start 2P'; " +
+                "-fx-cursor: hand; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0, 0, 255, 1), 20, 0, 0, 0);"));
+        chooseLevelButton.setOnMouseExited(e -> chooseLevelButton.setStyle(buttonStyle));
 
-    menuLayout.getChildren().addAll(startGameButton, chooseLevelButton, localMultiplayerButton, settingsButton);
+        localMultiplayerButton.setOnMouseEntered(e -> localMultiplayerButton.setStyle("-fx-background-color: #0000FF; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: #0000FF; " +
+                "-fx-border-width: 3px; " +
+                "-fx-border-radius: 15px; " +
+                "-fx-padding: 20px 40px; " +
+                "-fx-font-size: 1.7rem; " +
+                "-fx-font-family: 'Press Start 2P'; " +
+                "-fx-cursor: hand; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0, 0, 255, 1), 20, 0, 0, 0);"));
+        localMultiplayerButton.setOnMouseExited(e -> localMultiplayerButton.setStyle(buttonStyle));
 
-    return new Scene(menuLayout, GameSettings.WIDTH, GameSettings.HEIGHT);
-}
-public Scene createLevelSelectionMenu(Stage stage, GameEngine gameEngine) {
-    VBox levelSelectionLayout = new VBox(20);
-    levelSelectionLayout.setStyle("-fx-alignment: center; -fx-background-color: #333;");
+        settingsButton.setOnMouseEntered(e -> settingsButton.setStyle("-fx-background-color: #0000FF; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: #0000FF; " +
+                "-fx-border-width: 3px; " +
+                "-fx-border-radius: 15px; " +
+                "-fx-padding: 20px 40px; " +
+                "-fx-font-size: 1.7rem; " +
+                "-fx-font-family: 'Press Start 2P'; " +
+                "-fx-cursor: hand; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0, 0, 255, 1), 20, 0, 0, 0);"));
+        settingsButton.setOnMouseExited(e -> settingsButton.setStyle(buttonStyle));
 
-    Label title = new Label("Choisissez un niveau");
-    title.setStyle("-fx-font-size: 24px; -fx-text-fill: white;");
-
-    // Ajout des boutons pour les niveaux
-    for (int i = 1; i <= 10; i++) {
-        int level = i; // Capture du niveau
-        Button levelButton = new Button("Niveau " + i);
-        levelButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
-        levelButton.setOnAction(e -> {
-            // Définir le niveau sélectionné
-            gameEngine.startGameAtLevel(level);
+        startGameButton.setOnAction(e -> {
+            gameEngine.startGame();
             Pane gamePane = new Pane(gameEngine.getCanvas());
             Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
-
-            // Gestion des interactions clavier
-            gameEngine.setupInputHandling(gameScene); // Configure les événements clavier
-            // Passer à la scène du jeu
             stage.setScene(gameScene);
-            gameScene.getRoot().requestFocus(); // Redonne le focus
-
+            gameScene.getRoot().requestFocus();
         });
-        levelSelectionLayout.getChildren().add(levelButton);
+
+        chooseLevelButton.setOnAction(e -> {
+            Scene levelSelectionScene = createLevelSelectionMenu(stage, gameEngine);
+            stage.setScene(levelSelectionScene);
+        });
+
+        localMultiplayerButton.setOnAction(e -> System.out.println("Fonctionnalité: Multijoueur local"));
+
+        settingsButton.setOnAction(e -> System.out.println("Fonctionnalité: Réglages"));
+
+        menuLayout.getChildren().addAll(startGameButton, chooseLevelButton, localMultiplayerButton, settingsButton);
+
+        Scene scene = new Scene(menuLayout, GameSettings.WIDTH, GameSettings.HEIGHT);
+        stage.setTitle("Menu Principal - Casse-Brique");
+        stage.setScene(scene);
+        stage.show();
+
+        return scene;
     }
 
-    Button backButton = new Button("Retour au menu principal");
-    backButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
-    backButton.setOnAction(e -> {
-        // Retour au menu principal
-        Scene mainMenuScene = createMainMenu(stage, gameEngine);
-        gameEngine.setupInputHandling(mainMenuScene); // Configure les événements clavier
-        stage.setScene(mainMenuScene);
-        mainMenuScene.getRoot().requestFocus(); // Redonne le focus
+    public Scene createLevelSelectionMenu(Stage stage, GameEngine gameEngine) {
+        VBox levelSelectionLayout = new VBox(30);
+        levelSelectionLayout.setStyle("-fx-alignment: center; " +
+                "-fx-background-color: black; " +
+                "-fx-padding: 0; -fx-height: 100vh; -fx-overflow: hidden;");
 
-    });
+        Label title = new Label("Choisissez un niveau");
+        title.setStyle("-fx-font-size: 24px; " +
+                "-fx-text-fill: linear-gradient(to right, #ff0080, #8000ff); " +
+                "-fx-font-family: 'Press Start 2P';");
 
-    levelSelectionLayout.getChildren().addAll(title, backButton);
+        for (int i = 1; i <= 10; i++) {
+            int level = i;
+            Button levelButton = new Button("Niveau " + i);
+            levelButton.setStyle("-fx-background-color: black; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-border-color: #800080; " +
+                    "-fx-border-width: 3px; " +
+                    "-fx-border-radius: 15px; " +
+                    "-fx-padding: 10px 40px; " +
+                    "-fx-font-size: 1.7rem; " +
+                    "-fx-font-family: 'Press Start 2P'; " +
+                    "-fx-cursor: hand;");
 
-    return new Scene(levelSelectionLayout, GameSettings.WIDTH, GameSettings.HEIGHT);
-}
+            levelButton.setOnMouseEntered(e -> levelButton.setStyle("-fx-background-color: #8000FF; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-border-color: #800080; " +
+                    "-fx-border-width: 3px; " +
+                    "-fx-border-radius: 15px; " +
+                    "-fx-padding: 10px 40px; " +
+                    "-fx-font-size: 1.7rem; " +
+                    "-fx-font-family: 'Press Start 2P'; " +
+                    "-fx-cursor: hand; " +
+                    "-fx-effect: dropshadow(gaussian, rgba(128, 0, 128, 1), 20, 0, 0, 0);"));
 
+            levelButton.setOnMouseExited(e -> levelButton.setStyle("-fx-background-color: black; " +
+                    "-fx-text-fill: white; " +
+                    "-fx-border-color: #800080; " +
+                    "-fx-border-width: 3px; " +
+                    "-fx-border-radius: 15px; " +
+                    "-fx-padding: 10px 40px; " +
+                    "-fx-font-size: 1.7rem; " +
+                    "-fx-font-family: 'Press Start 2P'; " +
+                    "-fx-cursor: hand;"));
+
+            levelButton.setOnAction(e -> {
+                gameEngine.startGameAtLevel(level);
+                Pane gamePane = new Pane(gameEngine.getCanvas());
+                Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
+                stage.setScene(gameScene);
+                gameScene.getRoot().requestFocus();
+            });
+
+            levelSelectionLayout.getChildren().add(levelButton);
+        }
+
+        Button backButton = new Button("Retour au menu principal");
+        backButton.setStyle("-fx-background-color: black; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: #800080; " +
+                "-fx-border-width: 3px; " +
+                "-fx-border-radius: 15px; " +
+                "-fx-padding: 10px 40px; " +
+                "-fx-font-size: 1.7rem; " +
+                "-fx-font-family: 'Press Start 2P'; " +
+                "-fx-cursor: hand;");
+
+        backButton.setOnMouseEntered(e -> backButton.setStyle("-fx-background-color: #8000FF; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: #800080; " +
+                "-fx-border-width: 3px; " +
+                "-fx-border-radius: 15px; " +
+                "-fx-padding: 10px 40px; " +
+                "-fx-font-size: 1.7rem; " +
+                "-fx-font-family: 'Press Start 2P'; " +
+                "-fx-cursor: hand; " +
+                "-fx-effect: dropshadow(gaussian, rgba(128, 0, 128, 1), 20, 0, 0, 0);"));
+
+        backButton.setOnMouseExited(e -> backButton.setStyle("-fx-background-color: black; " +
+                "-fx-text-fill: white; " +
+                "-fx-border-color: #800080; " +
+                "-fx-border-width: 3px; " +
+                "-fx-border-radius: 15px; " +
+                "-fx-padding: 10px 40px; " +
+                "-fx-font-size: 1.7rem; " +
+                "-fx-font-family: 'Press Start 2P'; " +
+                "-fx-cursor: hand;"));
+
+        backButton.setOnAction(e -> {
+            Scene mainMenuScene = createMainMenu(stage, gameEngine);
+            stage.setScene(mainMenuScene);
+            mainMenuScene.getRoot().requestFocus();
+        });
+
+        levelSelectionLayout.getChildren().add(backButton);
+
+        Scene scene = new Scene(levelSelectionLayout, GameSettings.WIDTH, GameSettings.HEIGHT);
+        stage.setTitle("Sélection du Niveau - Casse-Brique");
+        stage.setScene(scene);
+        stage.show();
+
+        return scene;
+    }
 }

@@ -1,0 +1,56 @@
+body {
+    background-color: black;
+    color: #00FF00;
+    font-family: 'Press Start 2P', sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+h1 {
+    font-size: 3rem;
+    color: #FF00FF;
+    text-shadow: 0 0 10px #FF00FF, 0 0 20px #FF00FF, 0 0 30px #FF00FF;
+    animation: neon-glow 1.5s infinite alternate;
+}
+
+.menu-layout {
+    -fx-alignment: center;
+    -fx-background-color: black;
+}
+
+.menu-button {
+    background-color: black;
+    color: #FFFF00;
+    border: 2px solid #FFFF00;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    font-family: 'Press Start 2P', sans-serif;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.menu-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px #FFFF00;
+}
+
+.menu-button:active {
+    transform: scale(1);
+    box-shadow: 0 0 10px #FFFF00;
+}
+
+@keyframes neon-glow {
+    from {
+        text-shadow: 0 0 10px #FF00FF, 0 0 20px #FF00FF, 0 0 30px #FF00FF;
+    }
+    to {
+        text-shadow: 0 0 20px #FF00FF, 0 0 30px #FF00FF, 0 0 40px #FF00FF;
+    }
+}
