@@ -29,7 +29,7 @@ public class GameEngine {
         this.levelManager = new LevelManager(gameState);
         this.bonusManager = new BonusManager(gameState);
         this.collisionUtils = new CollisionUtils(gameState, bonusManager);
-        this.inputHandler = new InputHandler(gameState, levelManager,stage);
+        this.inputHandler = new InputHandler(gameState, levelManager,stage,this);
         this.timeManager = new TimeManager(gameState);
     }
 
@@ -39,20 +39,23 @@ public class GameEngine {
             gameRenderer.renderStartScreen();
             return;
         }
-
+    
         if (gameState.isPaused()) {
-            gameRenderer.renderPauseScreenGeneral();
+            System.out.println("Le jeu est en pause générale.");
+            gameRenderer.renderPauseScreen();
             return;
         }
-
+    
         if (gameState.isGamePaused()) {
-            gameRenderer.renderPauseScreenGeneral();
+            System.out.println("Affichage du menu de fin de niveau.");
+            gameRenderer.renderPauseScreenGame(); // Menu de fin de niveau
             return;
         }
-
+    
         updateGameLogic();
         gameRenderer.renderScene();
     }
+    
 
     private void updateGameLogic() {
         gameState.getBall().move();
@@ -78,14 +81,33 @@ public class GameEngine {
         scene.setOnKeyPressed(event -> {
             switch (event.getCode()) {
                 case P, SPACE -> handleUserInput("pause");
-                case N -> handleUserInput("next");
-                case R -> handleUserInput("retry");
+                case N -> {
+                    if (gameState.isGamePaused() || !gameState.isGameStarted()) {
+                        handleUserInput("next");
+                    } else {
+                        System.out.println("Action 'Niveau suivant' désactivée en pleine partie.");
+                    }
+                }
+                case R -> {
+                    if (gameState.isGamePaused() || !gameState.isGameStarted()) {
+                        handleUserInput("retry");
+                    } else {
+                        System.out.println("Action 'Recommencer' désactivée en pleine partie.");
+                    }
+                }
                 case Q -> handleUserInput("quit");
-                case H -> handleUserInput("home");
+                case H -> {
+                    if (gameState.isGamePaused() || !gameState.isGameStarted()) {
+                        handleUserInput("home");
+                    } else {
+                        System.out.println("Action 'Retour au menu principal' désactivée en pleine partie.");
+                    }
+                }
                 default -> System.out.println("Key not handled: " + event.getCode());
             }
         });
     }
+    
 
     // Méthodes pour configurer le mode sombre
     public void setDarkMode(boolean isDarkMode) {
