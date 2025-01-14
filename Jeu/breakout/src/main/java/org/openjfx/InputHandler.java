@@ -17,47 +17,51 @@ public class InputHandler {
     }
 
     public void handleUserInput(String input) {
-        if ("pause".equals(input)) {
-            // Si le jeu est en pause, reprenez-le
-            if (gameState.isGamePaused()) {
-                gameState.setGamePaused(false); // Désactive le menu pause
-                System.out.println("Le jeu reprend !");
-            } else if (gameState.isGameStarted()) {
-                gameState.setGamePaused(true); // Active le menu pause
-                System.out.println("Le jeu est en pause !");
-            }
-            stage.getScene().getRoot().requestFocus(); // Redonne le focus après la pause
-            return; // Arrête ici pour éviter de continuer dans le switch
-        }
-    
         switch (input) {
+            case "pause" -> {
+                if (gameState.isGamePaused()) {
+                    System.out.println("Reprise du jeu depuis la pause manuelle.");
+                    gameState.setGamePaused(false); // Reprend le jeu
+                } else if (gameState.isGameStarted()) {
+                    System.out.println("Mise en pause du jeu.");
+                    gameState.setGamePaused(true); // Met le jeu en pause
+                }
+                stage.getScene().getRoot().requestFocus(); // Redonne le focus après la pause
+            }
             case "next" -> {
-                // Passer au niveau suivant uniquement si le jeu est en pause ou terminé
-                if (gameState.isGamePaused() || !gameState.isGameStarted()) {
-                    gameState.setCurrentLevel(gameState.getCurrentLevel() + 1);
+                if (gameState.isPaused()) { // Vérifiez que le jeu est en pause générale
+                    System.out.println("Passage au niveau suivant.");
+                    gameState.setPaused(false); // Désactive la pause générale
+                    gameState.setGamePaused(false); // Par sécurité, désactive aussi la pause manuelle
+                    gameState.setCurrentLevel(gameState.getCurrentLevel() + 1); // Passe au niveau suivant
+    
                     if (gameState.getCurrentLevel() > gameState.getMaxLevels()) {
-                        gameState.setGameStarted(false);
+                        System.out.println("Tous les niveaux ont été terminés !");
+                        gameState.setGameStarted(false); // Termine le jeu si tous les niveaux sont terminés
                     } else {
-                        levelManager.loadLevel();
+                        levelManager.loadLevel(); // Charge le nouveau niveau
+                        System.out.println("Niveau " + gameState.getCurrentLevel() + " chargé.");
                     }
-                    gameState.setGamePaused(false);
                 } else {
-                    System.out.println("Impossible de passer au niveau suivant en pleine partie.");
+                    System.out.println("Action 'Niveau suivant' désactivée en pleine partie.");
                 }
             }
             case "retry" -> {
-                // Recommencer uniquement si le jeu est en pause ou terminé
-                if (gameState.isGamePaused() || !gameState.isGameStarted()) {
+                if (gameState.isPaused()) { // Réinitialise uniquement si le jeu est en pause générale
+                    System.out.println("Recommencer le niveau.");
                     levelManager.loadLevel();
-                    gameState.setGamePaused(false);
+                    gameState.setPaused(false); // Désactive la pause générale
                 } else {
-                    System.out.println("Impossible de recommencer en pleine partie.");
+                    System.out.println("Action 'Recommencer' désactivée en pleine partie.");
                 }
             }
-            case "quit" -> System.exit(0); // Quitter à tout moment
+            case "quit" -> {
+                System.out.println("Quitter le jeu.");
+                System.exit(0);
+            }
             case "home" -> {
-                // Retour au menu principal uniquement si le jeu est en pause ou terminé
-                if (gameState.isGamePaused() || !gameState.isGameStarted()) {
+                if (gameState.isPaused() || !gameState.isGameStarted()) {
+                    System.out.println("Retour au menu principal.");
                     gameState.resetState(); // Réinitialise l'état du jeu
                     MainMenu mainMenu = new MainMenu();
                     Scene mainMenuScene = mainMenu.createMainMenu(stage, gameState.getGameEngine());
@@ -65,7 +69,7 @@ public class InputHandler {
                     stage.setScene(mainMenuScene);
                     mainMenuScene.getRoot().requestFocus(); // Redonne le focus
                 } else {
-                    System.out.println("Impossible de retourner au menu principal en pleine partie.");
+                    System.out.println("Action 'Retour au menu principal' désactivée en pleine partie.");
                 }
             }
             default -> System.out.println("Input non pris en charge : " + input);
