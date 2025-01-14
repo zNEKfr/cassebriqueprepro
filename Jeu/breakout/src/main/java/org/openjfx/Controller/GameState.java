@@ -9,6 +9,13 @@ import org.openjfx.Model.Bonus;
 import org.openjfx.Model.Racket;
 
 public class GameState {
+    // a part 
+    private GameEngine gameEngine;
+
+
+
+
+
     // Objets du jeu
     private Ball ball;
     private Racket racket;
@@ -109,6 +116,7 @@ public class GameState {
 
     public void setGamePaused(boolean gamePaused) {
         this.gamePaused = gamePaused;
+        System.out.println("État de pause manuelle mis à jour : " + gamePaused);
     }
 
     public boolean isPaused() {
@@ -117,7 +125,12 @@ public class GameState {
 
     public void setPaused(boolean paused) {
         this.paused = paused;
+        System.out.println("État de pause générale mis à jour : " + paused);
     }
+    public void togglePause() {
+        paused = !paused;
+    }
+    
 
     public void activateBlaster() {
         if (!blaster.getblasterbonus()) { // N'active que si le blaster est inactif
@@ -158,6 +171,24 @@ public class GameState {
     public int getMaxLevels() {
         return maxLevels;
     }
+
+    public void resetState() {
+        gameStarted = false;
+        paused = false;
+        gamePaused = false;
+        currentLevel = 1;
+        score = 0;
+        activeBonuses.clear();
+    }
+
+    public void setGameEngine(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
+    }
+
+    public GameEngine getGameEngine() {
+        return gameEngine;
+    }
+    
 
     // Variables de temps
     public long getLevelStartTime() {

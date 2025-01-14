@@ -95,7 +95,7 @@ public class GameRenderer {
         gc.fillText("[Q] pour quitter", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 90);
     }
 
-    public void renderPauseScreenGeneral() {
+    public void renderPauseScreenGame() {
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
         gc.setFill(Color.WHITE);
