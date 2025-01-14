@@ -1,5 +1,7 @@
 package org.openjfx.Controller;
 
+import org.openjfx.View.MainMenu;
+
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
