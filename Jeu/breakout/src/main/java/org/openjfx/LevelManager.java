@@ -27,7 +27,7 @@ public class LevelManager {
 
     public void handleLevelProgression() {
         if (gameState.getBrickManager().areAllBricksDestroyed()) {
-            gameState.setGamePaused(true);
+            gameState.setPaused(true);
             gameState.getActiveBonuses().clear();
             if (gameState.getElapsedTime() < gameState.getBestTime()) {
                 gameState.setBestTime(gameState.getElapsedTime());
