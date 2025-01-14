@@ -29,6 +29,8 @@ tasks.withType(ProcessResources) {
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     testImplementation ('org.junit.jupiter:junit-jupiter:5.9.3')
+    implementation 'org.openjfx:javafx-controls:21.0.1' 
+    implementation 'org.openjfx:javafx-fxml:21.0.1'
 }
 
 test {
