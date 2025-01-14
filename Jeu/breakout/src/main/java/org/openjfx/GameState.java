@@ -111,6 +111,7 @@ public class GameState {
 
     public void setGamePaused(boolean gamePaused) {
         this.gamePaused = gamePaused;
+        System.out.println("État de pause manuelle mis à jour : " + gamePaused);
     }
 
     public boolean isPaused() {
@@ -119,6 +120,7 @@ public class GameState {
 
     public void setPaused(boolean paused) {
         this.paused = paused;
+        System.out.println("État de pause générale mis à jour : " + paused);
     }
     public void togglePause() {
         paused = !paused;
