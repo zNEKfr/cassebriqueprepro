@@ -7,8 +7,8 @@ import java.io.PrintWriter;
 import java.net.Socket;
 
 public class GameClient {
-    private final String serverAddress = "127.0.0.1"; // Adresse IP du serveur (localhost pour tests)
-    private final int port = 12345; // Port du serveur
+    private final String serverAddress = "127.0.0.1"; // Adresse IP du serveur
+    private final int port = 12345;
     private PrintWriter out;
 
     public void startClient() {
@@ -20,12 +20,19 @@ public class GameClient {
             // Thread pour écouter les messages du serveur
             new Thread(() -> listenForMessages(in)).start();
 
-            // Simuler des messages (peut être remplacé par les interactions de jeu)
-            BufferedReader userInput = new BufferedReader(new InputStreamReader(System.in));
-            String input;
-            while ((input = userInput.readLine()) != null) {
-                sendMessage(input);
-            }
+            // Thread pour envoyer les actions du joueur à 30 Hz
+            new Thread(() -> {
+                try {
+                    while (true) {
+                        // Simuler une action (exemple : envoyer la position de la raquette)
+                        sendMessage("PLAYER_STATE " + getPlayerState());
+                        Thread.sleep(33); // 30 envois par seconde
+                    }
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }).start();
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -35,11 +42,20 @@ public class GameClient {
         try {
             String message;
             while ((message = in.readLine()) != null) {
-                System.out.println("Message du serveur : " + message);
-                // Traiter les messages pour mettre à jour l'état du jeu
+                System.out.println("Message reçu du serveur : " + message);
+                // Appliquer les mises à jour du jeu
+                updateGameFromServer(message);
             }
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private void updateGameFromServer(String message) {
+        // Exemple : Mettre à jour l'état local du jeu en fonction des messages
+        if (message.startsWith("GAME_STATE")) {
+            String gameState = message.substring("GAME_STATE ".length());
+            System.out.println("Mise à jour de l'état du jeu : " + gameState);
         }
     }
 
@@ -47,6 +63,11 @@ public class GameClient {
         if (out != null) {
             out.println(message);
         }
+    }
+
+    private String getPlayerState() {
+        // Exemple : Retourne la position actuelle de la raquette
+        return "RACKET_X 150";
     }
 
     public static void main(String[] args) {
