@@ -28,7 +28,9 @@ public Scene createMainMenu(Stage stage, GameEngine gameEngine) {
         gameEngine.startGame(); // Démarre la partie
         Pane gamePane = new Pane(gameEngine.getCanvas());
         Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
+        gameEngine.setupInputHandling(gameScene); // Configure les événements clavier
         stage.setScene(gameScene);
+        gameScene.getRoot().requestFocus();
     });
 
     chooseLevelButton.setOnAction(e -> {
@@ -70,10 +72,11 @@ public Scene createLevelSelectionMenu(Stage stage, GameEngine gameEngine) {
             Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
 
             // Gestion des interactions clavier
-            gameScene.setOnKeyPressed(event -> stage.getScene().getOnKeyPressed().handle(event));
-
+            gameEngine.setupInputHandling(gameScene); // Configure les événements clavier
             // Passer à la scène du jeu
             stage.setScene(gameScene);
+            gameScene.getRoot().requestFocus(); // Redonne le focus
+
         });
         levelSelectionLayout.getChildren().add(levelButton);
     }
@@ -83,7 +86,10 @@ public Scene createLevelSelectionMenu(Stage stage, GameEngine gameEngine) {
     backButton.setOnAction(e -> {
         // Retour au menu principal
         Scene mainMenuScene = createMainMenu(stage, gameEngine);
+        gameEngine.setupInputHandling(mainMenuScene); // Configure les événements clavier
         stage.setScene(mainMenuScene);
+        mainMenuScene.getRoot().requestFocus(); // Redonne le focus
+
     });
 
     levelSelectionLayout.getChildren().addAll(title, backButton);
