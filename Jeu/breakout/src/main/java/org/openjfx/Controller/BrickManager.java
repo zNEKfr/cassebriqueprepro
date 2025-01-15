@@ -213,8 +213,8 @@ public Brick checkBlasterCollision(Blaster blaster) {
 private void handleBrickHit(Brick brick) {
     brick.onHit(); // Réduire la santé de la brique
 
-    // Notifier le serveur uniquement si la brique est destructible et non détruite
-    if (!(brick instanceof UnbreakableBrick) && !brick.isDestroyed()) {
+    // Notifier le serveur uniquement si la brique est destructible
+    if (!(brick instanceof UnbreakableBrick)) {
         notifyServerBrickHit(brick);
     }
 
@@ -226,10 +226,13 @@ private void handleBrickHit(Brick brick) {
 
 
 
+
 private void notifyServerBrickHit(Brick brick) {
     String message = "BRICK_HIT " + brick.getX() + " " + brick.getY() + " " + brick.getHealth();
     NetworkManager.sendMessageToServer(message);
+    System.out.println("Message envoyé au serveur : " + message);
 }
+
 
 /**
  * Retourne la liste des briques du niveau actuel.

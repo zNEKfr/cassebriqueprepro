@@ -24,6 +24,7 @@ public class NetworkManager {
      */
     public static void sendMessageToServer(String message) {
         if (serverOut != null) {
+            System.out.println(message);
             serverOut.println(message);
             serverOut.flush();
         } else {

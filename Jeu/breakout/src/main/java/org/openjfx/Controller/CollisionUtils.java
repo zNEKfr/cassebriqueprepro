@@ -5,9 +5,7 @@ import org.openjfx.Model.Blaster;
 import org.openjfx.Model.Bonus;
 import org.openjfx.Model.Brick.BonusBrick;
 import org.openjfx.Model.Brick.Brick;
-import org.openjfx.Model.Brick.UnbreakableBrick;
 import org.openjfx.Model.Racket;
-import org.openjfx.network.NetworkManager;
 
 public class CollisionUtils {
     private final GameState gameState;
@@ -53,27 +51,19 @@ public class CollisionUtils {
 
         switch (collisionType) {
             case 0: // Collision verticale, brique détruite
-                System.out.println("Collision verticale, brique détruite (0)");
                 handleBonus(collidedBrick);
                 ball.reverseYSpeed();
-                notifyServerBrickHit(collidedBrick); // Envoyer un message au serveur
                 break;
 
             case 1: // Collision verticale, brique non détruite
                 ball.reverseYSpeed();
-                System.out.println("Collision verticale, brique non détruite (1)");
-                notifyServerBrickHit(collidedBrick); // Envoyer un message au serveur
                 break;
 
             case 2: // Collision horizontale, brique détruite
-                System.out.println("Collision horizontale, brique détruite (2)");
                 handleBonus(collidedBrick);
-                notifyServerBrickHit(collidedBrick); // Envoyer un message au serveur
                 break;
 
             case 3: // Collision horizontale, brique non détruite
-                System.out.println("Collision horizontale, brique non détruite (3)");
-                notifyServerBrickHit(collidedBrick); // Envoyer un message au serveur
                 break;
 
             case 5: // Collision avec un coin, brique détruite
@@ -81,14 +71,13 @@ public class CollisionUtils {
                 ball.reverseXSpeed();
                 ball.reverseYSpeed();
                 adjustBallPositionAfterCornerCollision(ball, collidedBrick);
-                System.out.println("Collision avec un coin (" + collisionType + ")");
+                
                 if (collisionType == 5) handleBonus(collidedBrick);
-                notifyServerBrickHit(collidedBrick); // Envoyer un message au serveur
                 break;
 
             case 4: // Pas de collision
             default:
-                System.out.println("Aucune collision détectée (4)");
+               
                 break;
         }
     }
@@ -98,13 +87,7 @@ public class CollisionUtils {
      *
      * @param brick La brique touchée.
      */
-    private void notifyServerBrickHit(Brick brick) {
-        if (brick != null && !(brick instanceof UnbreakableBrick) && !brick.isDestroyed()) {
-            String message = "BRICK_HIT " + brick.getX() + " " + brick.getY() + " " + brick.getHealth();
-            NetworkManager.sendMessageToServer(message);
-            System.out.println("Message envoyé au serveur : " + message);
-        }
-    }
+    
 
     /**
      * Gère l'effet d'un bonus lorsque la balle entre en collision avec une brique.
