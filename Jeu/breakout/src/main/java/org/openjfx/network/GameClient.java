@@ -7,9 +7,10 @@ import java.io.PrintWriter;
 import java.net.Socket;
 
 public class GameClient {
-    private final String serverAddress = "127.0.0.1"; // Adresse IP du serveur
+    private final String serverAddress = "127.0.0.1"; // Adresse du serveur
     private final int port = 12345;
     private PrintWriter out;
+    private volatile double racketPosition = 0; // Position locale de la raquette
 
     public void startClient() {
         try (Socket socket = new Socket(serverAddress, port);
@@ -20,13 +21,12 @@ public class GameClient {
             // Thread pour écouter les messages du serveur
             new Thread(() -> listenForMessages(in)).start();
 
-            // Thread pour envoyer les actions du joueur à 30 Hz
+            // Thread pour envoyer la position de la raquette à 30 FPS
             new Thread(() -> {
                 try {
                     while (true) {
-                        // Simuler une action (exemple : envoyer la position de la raquette)
-                        sendMessage("PLAYER_STATE " + getPlayerState());
-                        Thread.sleep(33); // 30 envois par seconde
+                        sendMessage("MOVE_RACKET " + racketPosition);
+                        Thread.sleep(33); // 30 FPS
                     }
                 } catch (InterruptedException e) {
                     e.printStackTrace();
@@ -42,32 +42,30 @@ public class GameClient {
         try {
             String message;
             while ((message = in.readLine()) != null) {
-                System.out.println("Message reçu du serveur : " + message);
-                // Appliquer les mises à jour du jeu
-                updateGameFromServer(message);
+                if (message.startsWith("MOVE_RACKET")) {
+                    double newPosition = Double.parseDouble(message.split(" ")[1]);
+                    updateRacketPosition(newPosition); // Met à jour la raquette localement
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    private void updateGameFromServer(String message) {
-        // Exemple : Mettre à jour l'état local du jeu en fonction des messages
-        if (message.startsWith("GAME_STATE")) {
-            String gameState = message.substring("GAME_STATE ".length());
-            System.out.println("Mise à jour de l'état du jeu : " + gameState);
-        }
+    public void setRacketPosition(double x) {
+        racketPosition = x; // Mise à jour locale
+    }
+
+    private void updateRacketPosition(double x) {
+        System.out.println("Position de la raquette mise à jour : " + x);
+        // Exemple : Mettre à jour l'état de jeu local
+        // gameState.getRacket().setXPos(x);
     }
 
     public void sendMessage(String message) {
         if (out != null) {
             out.println(message);
         }
-    }
-
-    private String getPlayerState() {
-        // Exemple : Retourne la position actuelle de la raquette
-        return "RACKET_X 150";
     }
 
     public static void main(String[] args) {

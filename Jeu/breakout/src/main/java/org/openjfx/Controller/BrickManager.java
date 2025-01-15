@@ -11,6 +11,7 @@ import org.openjfx.Model.Brick.Brick;
 import org.openjfx.Model.Brick.StandardBrick;
 import org.openjfx.Model.Brick.UnbreakableBrick;
 import org.openjfx.Model.Level;
+import org.openjfx.network.NetworkManager;
 
 import javafx.scene.canvas.GraphicsContext;
 
@@ -114,7 +115,7 @@ public class BrickManager {
                 double cx = ball.getXPos();
                 double cy = ball.getYPos();
                 double radius = ball.getRadius();
-
+    
                 // Collision avec les coins
                 if (CollisionUtils.isCollidingCorner(cx, cy, radius, brick.getX(), brick.getY()) ||
                     CollisionUtils.isCollidingCorner(cx, cy, radius, brick.getX() + brick.getWidth(), brick.getY()) ||
@@ -122,43 +123,26 @@ public class BrickManager {
                     CollisionUtils.isCollidingCorner(cx, cy, radius, brick.getX() + brick.getWidth(), brick.getY() + brick.getHeight())) {
                     ball.reverseXSpeed();
                     ball.reverseYSpeed();
-                    brick.onHit();
-                    lastCollidedBrick = brick;
-                    if (brick.isDestroyed()) {
-                        bricks.remove(brick);
-                        return 5;
-                    } else {
-                        return 6;
-                    }
+                    handleBrickHit(brick);
+                    return brick.isDestroyed() ? 5 : 6;
                 }
-
+    
                 // Collision horizontale
                 if (brick.checkCollisionFlanc(ball)) {
-                    brick.onHit();
-                    lastCollidedBrick = brick;
-                    if (brick.isDestroyed()) {
-                        bricks.remove(brick);
-                        return 2;
-                    } else {
-                        return 3;
-                    }
+                    handleBrickHit(brick);
+                    return brick.isDestroyed() ? 2 : 3;
                 }
-
+    
                 // Collision verticale
                 if (brick.checkCollision(ball)) {
-                    brick.onHit();
-                    lastCollidedBrick = brick;
-                    if (brick.isDestroyed()) {
-                        bricks.remove(brick);
-                        return 0;
-                    } else {
-                        return 1;
-                    }
+                    handleBrickHit(brick);
+                    return brick.isDestroyed() ? 0 : 1;
                 }
             }
         }
-        return 4;
+        return 4; // Aucune collision
     }
+    
 
     /**
      * Retourne la dernière brique en collision.
@@ -225,6 +209,31 @@ public Brick checkBlasterCollision(Blaster blaster) {
     }
     return null; // Pas de collision
 }
+
+private void handleBrickHit(Brick brick) {
+    brick.onHit(); // Réduire la santé de la brique
+
+    // Notifier le serveur uniquement si la brique est destructible et non détruite
+    if (!(brick instanceof UnbreakableBrick) && !brick.isDestroyed()) {
+        notifyServerBrickHit(brick);
+    }
+
+    // Supprimer la brique si elle est détruite
+    if (brick.isDestroyed()) {
+        bricks.remove(brick);
+    }
+}
+
+
+
+private void notifyServerBrickHit(Brick brick) {
+    String message = "BRICK_HIT " + brick.getX() + " " + brick.getY() + " " + brick.getHealth();
+    NetworkManager.sendMessageToServer(message);
+}
+
+
+
+
 
 
 

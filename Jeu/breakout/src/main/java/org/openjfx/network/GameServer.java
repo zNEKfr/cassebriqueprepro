@@ -7,20 +7,17 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class GameServer {
-    private final int port = 12345; // Port d'écoute
-    private final ExecutorService pool = Executors.newFixedThreadPool(10);
+    private final int port = 12345;
     private final CopyOnWriteArrayList<ClientHandler> clients = new CopyOnWriteArrayList<>();
-    private volatile String gameState = ""; // État global du jeu
+    private volatile double racketPosition = 0; // Position partagée de la raquette
 
     public void startServer() {
         try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Serveur lancé sur le port " + port);
 
-            // Thread pour gérer les connexions des clients
+            // Thread pour accepter les connexions clients
             new Thread(() -> {
                 while (true) {
                     try {
@@ -28,19 +25,19 @@ public class GameServer {
                         System.out.println("Nouveau client connecté : " + clientSocket.getInetAddress());
                         ClientHandler handler = new ClientHandler(clientSocket, this);
                         clients.add(handler);
-                        pool.execute(handler);
+                        new Thread(handler).start();
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
                 }
             }).start();
 
-            // Thread pour diffuser l'état du jeu à 30 Hz
+            // Thread pour diffuser les messages à 30 FPS
             new Thread(() -> {
                 try {
                     while (true) {
-                        broadcast("GAME_STATE " + gameState);
-                        Thread.sleep(33); // 30 mises à jour par seconde
+                        broadcast("MOVE_RACKET " + racketPosition);
+                        Thread.sleep(33); // 30 FPS (33 ms par cycle)
                     }
                 } catch (InterruptedException e) {
                     e.printStackTrace();
@@ -52,14 +49,14 @@ public class GameServer {
         }
     }
 
-    public void updateGameState(String newState) {
-        gameState = newState;
-    }
-
     public void broadcast(String message) {
         for (ClientHandler client : clients) {
             client.sendMessage(message);
         }
+    }
+
+    public void updateRacketPosition(double newPosition) {
+        racketPosition = newPosition; // Met à jour la position globale de la raquette
     }
 
     static class ClientHandler implements Runnable {
@@ -78,19 +75,13 @@ public class GameServer {
                 out = new PrintWriter(socket.getOutputStream(), true);
                 String message;
                 while ((message = in.readLine()) != null) {
-                    System.out.println("Message reçu : " + message);
-
-                    // Mettre à jour l'état global du jeu en fonction des actions des clients
-                    server.updateGameState(message);
+                    if (message.startsWith("MOVE_RACKET")) {
+                        double newPosition = Double.parseDouble(message.split(" ")[1]);
+                        server.updateRacketPosition(newPosition); // Met à jour la position
+                    }
                 }
             } catch (IOException e) {
                 e.printStackTrace();
-            } finally {
-                try {
-                    socket.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
             }
         }
 
