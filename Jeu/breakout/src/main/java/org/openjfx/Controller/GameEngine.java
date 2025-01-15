@@ -1,8 +1,12 @@
 package org.openjfx.Controller;
 
-import org.openjfx.View.GameRenderer;
+import java.util.Timer;
+import java.util.TimerTask;
 
-import javafx.scene.Parent;
+import org.openjfx.Model.Ball;
+import org.openjfx.View.GameRenderer;
+import org.openjfx.network.GameClient;
+
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
@@ -19,6 +23,7 @@ public class GameEngine {
     private boolean isDarkMode;
     private final Button toggleThemeButton;
     private final Canvas canvas;
+    private Timer ballSyncTimer;
 
     public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton,Stage stage) {
         this.canvas=canvas;
@@ -44,11 +49,13 @@ public class GameEngine {
     
         if (gameState.isPaused()) { // Pause générale (fin de niveau)
             gameRenderer.renderPauseScreen(); // Affiche le menu de fin de niveau
+            stopBallSync();
             return;
         }
     
         if (gameState.isGamePaused()) { // Pause manuelle
             gameRenderer.renderPauseScreenGame(); // Affiche le menu de pause
+            stopBallSync();
             return;
         }
     
@@ -78,6 +85,26 @@ public class GameEngine {
         inputHandler.handleUserInput(input);
     }
 
+    public void startBallSync() {
+        stopBallSync(); // Arrêter tout timer précédent
+    
+        ballSyncTimer = new Timer(true);
+        ballSyncTimer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                Ball ball = gameState.getBall();
+                GameClient.sendBallPosition(ball.getXPos(), ball.getYPos());
+            }
+        }, 0, 50);
+    }
+
+    public void stopBallSync() {
+        if (ballSyncTimer != null) {
+            ballSyncTimer.cancel();
+            ballSyncTimer = null;
+        }
+    }
+    
 
     public void setupInputHandling(Scene scene) {
         scene.setOnKeyPressed(event -> {
@@ -131,6 +158,7 @@ public class GameEngine {
         levelManager.resetGame();
         gameState.getRacket().reset();  // Réinitialise la raquette
         gameState.getBall().reset();    // Réinitialise la balle
+        startBallSync();
     }
     public void startGameAtLevel(int level) {
         gameState.setGameStarted(true);  // Démarrer le jeu
@@ -142,6 +170,7 @@ public class GameEngine {
         levelManager.resetGame();       // Réinitialiser les composants du jeu
         gameState.getRacket().reset();
         gameState.getBall().reset();
+        startBallSync();
     }
     
 }

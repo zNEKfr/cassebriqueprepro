@@ -11,7 +11,7 @@ import org.openjfx.Model.Brick.Brick;
 import org.openjfx.Model.Brick.StandardBrick;
 import org.openjfx.Model.Brick.UnbreakableBrick;
 import org.openjfx.Model.Level;
-import org.openjfx.network.NetworkManager;
+import org.openjfx.network.GameClient;
 
 import javafx.scene.canvas.GraphicsContext;
 
@@ -228,9 +228,11 @@ private void handleBrickHit(Brick brick) {
 
 
 private void notifyServerBrickHit(Brick brick) {
+    GameClient.sendMessage("lololo");
     String message = "BRICK_HIT " + brick.getX() + " " + brick.getY() + " " + brick.getHealth();
-    NetworkManager.sendMessageToServer(message);
     System.out.println("Message envoyé au serveur : " + message);
+    GameClient.sendMessage(message);
+
 }
 
 

@@ -18,11 +18,13 @@ public class GameClient {
      */
     public static void startClient() {
         try {
+            // Établir une connexion avec le serveur
             socket = new Socket(SERVER_ADDRESS, PORT);
             out = new PrintWriter(socket.getOutputStream(), true);
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
-            System.out.println("Connecté au serveur !");
+            System.out.println("Connecté au serveur : " + SERVER_ADDRESS + ":" + PORT);
+
             // Thread pour écouter les messages du serveur
             new Thread(GameClient::listenToServer, "Thread Serveur").start();
         } catch (IOException e) {
@@ -31,14 +33,14 @@ public class GameClient {
     }
 
     /**
-     * Écoute les messages du serveur.
+     * Écoute les messages envoyés par le serveur.
      */
     private static void listenToServer() {
         try {
             String message;
             while ((message = in.readLine()) != null) {
                 System.out.println("Message reçu du serveur : " + message);
-                // Traitez les messages ici
+                // Traitez les messages reçus ici si nécessaire
             }
         } catch (IOException e) {
             System.err.println("Erreur lors de l'écoute des messages du serveur : " + e.getMessage());
@@ -47,15 +49,22 @@ public class GameClient {
 
     /**
      * Envoie un message au serveur.
-     * 
+     *
      * @param message Le message à envoyer.
      */
     public static void sendMessage(String message) {
         if (out != null) {
+            System.out.println("Envoi du message au serveur : " + message);
             out.println(message);
+            out.flush();
         } else {
-            System.err.println("Impossible d'envoyer le message, le client n'est pas connecté.");
+            System.err.println("Erreur : Le client n'est pas connecté au serveur.");
         }
+    }
+
+    public static void sendBallPosition(double x, double y) {
+        String message = "BALL_POSITION " + x + " " + y;
+        sendMessage(message);
     }
 
     /**
@@ -63,13 +72,22 @@ public class GameClient {
      */
     public static void closeConnection() {
         try {
-            if (socket != null) {
+            if (socket != null && !socket.isClosed()) {
                 socket.close();
             }
             System.out.println("Connexion fermée.");
         } catch (IOException e) {
             System.err.println("Erreur lors de la fermeture de la connexion : " + e.getMessage());
         }
+    }
+
+    /**
+     * Vérifie si le client est connecté au serveur.
+     *
+     * @return true si connecté, sinon false.
+     */
+    public static boolean isConnected() {
+        return socket != null && socket.isConnected() && !socket.isClosed();
     }
 
     /**
@@ -81,5 +99,6 @@ public class GameClient {
 
         // Exemple d'envoi d'un message au serveur
         sendMessage("HELLO_SERVER");
+        sendMessage("BRICK_HIT 182.0 81.0 0");
     }
 }
