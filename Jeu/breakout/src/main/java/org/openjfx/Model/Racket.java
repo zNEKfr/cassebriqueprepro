@@ -51,6 +51,13 @@ public class Racket {
     public void setHeight(int height) {
         this.height = height;
     }
+    public void moveLeft(){
+        this.xPos-=40;
+    }
+    public void moveRight(){
+        this.xPos+=40;
+    }
+
 
      /**
      * Réinitialise la raquette à ses paramètres par défaut.
