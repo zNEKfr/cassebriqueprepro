@@ -12,6 +12,8 @@ public class GameClient {
     private static PrintWriter out;
     private static BufferedReader in;
     private static Socket socket;
+    private static String clientId;
+
 
     /**
      * Initialise le client et établit une connexion avec le serveur.
@@ -39,13 +41,23 @@ public class GameClient {
         try {
             String message;
             while ((message = in.readLine()) != null) {
-                System.out.println("Message reçu du serveur : " + message);
-                // Traitez les messages reçus ici si nécessaire
+                if (message.startsWith("SET_ID")) {
+                    clientId = message.split(" ")[1]; // Récupérer l'ID attribué par le serveur
+                    System.out.println("ID du client attribué : " + clientId);
+                } else {
+                    System.out.println("Message reçu : " + message);
+                    // Traitez les autres messages ici
+                }
             }
         } catch (IOException e) {
             System.err.println("Erreur lors de l'écoute des messages du serveur : " + e.getMessage());
         }
     }
+    
+    public static String getClientId() {
+        return clientId;
+    }
+    
 
     /**
      * Envoie un message au serveur.
@@ -53,15 +65,15 @@ public class GameClient {
      * @param message Le message à envoyer.
      */
     public static void sendMessage(String message) {
-        System.out.println(out==null);
         if (out != null) {
-            System.out.println("Envoi du message au serveur : " + message);
-            out.println(message);
+            String prefixedMessage = clientId + " " + message;
+            out.println(prefixedMessage);
             out.flush();
         } else {
-            System.err.println("Erreur : Le client n'est pas connecté au serveur.");
+            System.err.println("Erreur : Le client n'est pas connecté.");
         }
     }
+    
 
     public static void sendBallPosition(double x, double y) {
         
