@@ -35,12 +35,9 @@ public class Racket {
         return height;
     }
 
-    public void draw(GraphicsContext gc, Boolean isDarkMode) {
+    public void draw(GraphicsContext gc, Boolean isDarkMode, Color color) {
         // Dégradé pour effet métallique
-        LinearGradient gradient = isDarkMode ? new LinearGradient(0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.GRAY), new Stop(1, Color.LIGHTGRAY)) : new LinearGradient(0, 0, 1, 0, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.LIGHTGRAY), new Stop(1, Color.GRAY));
-        gc.setFill(gradient);
+        gc.setFill(color);
         gc.fillRect(xPos - width / 2, yPos - height / 2, width, height);
     }
 
@@ -50,6 +47,13 @@ public class Racket {
 
     public void setHeight(int height) {
         this.height = height;
+    }
+
+    public void moveLeft(){
+        this.xPos-=20;
+    }
+    public void moveRight(){
+        this.xPos+=20;
     }
 
      /**

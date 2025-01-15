@@ -3,6 +3,7 @@ package org.openjfx.Controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.openjfx.GameSettings;
 import org.openjfx.Model.Ball;
 import org.openjfx.Model.Blaster;
 import org.openjfx.Model.Bonus;
@@ -19,6 +20,7 @@ public class GameState {
     // Objets du jeu
     private Ball ball;
     private Racket racket;
+    private Racket racketPlayer2;
     private BrickManager brickManager;
     private List<Bonus> activeBonuses;
     private final Blaster blaster = new Blaster("/Images/Blasterimage2/");
@@ -64,7 +66,16 @@ public class GameState {
         // Initialisation des messages
         this.activeBonusMessage = "";
         this.bonusMessageDuration = 0;
+
+        initializeMultiplayer();
     }
+
+    public void initializeMultiplayer() {
+    if (isMultiplayer) {
+        this.racketPlayer2 = new Racket();
+        this.racketPlayer2.setXPos(GameSettings.WIDTH / 2 + 100);
+    }
+}
 
     // Getters et setters pour chaque variable
 
@@ -79,6 +90,9 @@ public class GameState {
 
     public Racket getRacket() {
         return racket;
+    }
+    public Racket getRacketPlayer2() {
+        return racketPlayer2;
     }
 
     public void setRacket(Racket racket) {
@@ -129,6 +143,15 @@ public class GameState {
     }
     public void togglePause() {
         paused = !paused;
+    }
+    private boolean isMultiplayer = false;
+
+    public boolean isMultiplayer() {
+        return isMultiplayer;
+    }
+    
+    public void setMultiplayer(boolean isMultiplayer) {
+        this.isMultiplayer = isMultiplayer;
     }
     
 

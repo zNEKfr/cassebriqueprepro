@@ -30,9 +30,14 @@ public class CollisionUtils {
     private void handleBallCollisions() {
         Ball ball = gameState.getBall();
         Racket racket = gameState.getRacket();
+        Racket racketPlayer2 = gameState.getRacketPlayer2();
 
         if (ball.checkRacketCollision(racket)) {
             gameState.setScore(gameState.getScore() + 5);
+        }
+
+        if (ball.checkRacketCollision(racketPlayer2)) {
+            gameState.setScore(gameState.getScore() + 5); // Augmente le score si la balle touche la raquette du joueur 2
         }
 
         if (ball.isOutOfBound()) {

@@ -28,21 +28,26 @@ public class GameRenderer {
     }
 
     public void renderScene() {
-        toggleThemeButton.setVisible(false);
+        toggleThemeButton.setVisible(false); // Cacher le bouton de changement de thème pendant le jeu
         Color backgroundColor = isDarkMode ? Color.BLACK : Color.WHITE;
         Color textColor = isDarkMode ? Color.WHITE : Color.BLACK;
-
+    
         // Effacer l'écran
         gc.setFill(backgroundColor);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-
+    
         // Dessiner les éléments du jeu
-        gameState.getRacket().draw(gc, isDarkMode);
-        gameState.getBall().draw(gc, isDarkMode);
-        gameState.getBrickManager().drawBricks(gc, isDarkMode);
-        if (gameState.getBlaster().getblasterbonus()) {
-            gameState.getBlaster().draw(gc);
+        gameState.getRacket().draw(gc, isDarkMode, Color.RED); // Dessiner la raquette du joueur 1
+        if (gameState.isMultiplayer()) {
+            gameState.getRacketPlayer2().draw(gc, isDarkMode, Color.BLUE); // Dessiner la raquette du joueur 2 en mode multijoueur
         }
+        gameState.getBall().draw(gc, isDarkMode); // Dessiner la balle
+        gameState.getBrickManager().drawBricks(gc, isDarkMode); // Dessiner les briques
+    
+        if (gameState.getBlaster().getblasterbonus()) {
+            gameState.getBlaster().draw(gc); // Dessiner le blaster si actif
+        }
+    
         // Afficher les informations du jeu
         gc.setFill(textColor);
         gc.setFont(Font.font(25));
@@ -51,12 +56,12 @@ public class GameRenderer {
         gc.fillText("Niveau: " + gameState.getCurrentLevel(), GameSettings.WIDTH - 150, 30);
         gc.fillText("Temps: " + gameState.getDisplayedTime() + "s", 20, 60);
         gc.fillText("Record: " + (gameState.getBestTime() == Long.MAX_VALUE ? "N/A" : gameState.getBestTime() + "s"), 20, 90);
-
+    
         // Dessiner les bonus actifs
         for (Bonus bonus : gameState.getActiveBonuses()) {
             bonus.draw(gc);
         }
-
+    
         // Afficher le message du bonus actif
         if (!gameState.getActiveBonusMessage().isEmpty()) {
             gc.setFill(textColor);

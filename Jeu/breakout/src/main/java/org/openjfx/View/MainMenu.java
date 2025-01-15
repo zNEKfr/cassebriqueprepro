@@ -101,7 +101,32 @@ public class MainMenu {
             stage.setScene(levelSelectionScene);
         });
 
-        localMultiplayerButton.setOnAction(e -> System.out.println("Fonctionnalité: Multijoueur local"));
+        localMultiplayerButton.setOnAction(e -> {
+            gameEngine.setMultiplayer(true); // Activer le mode multijoueur
+            gameEngine.startGame(); // Démarrer la partie
+        
+            // Création d'une scène pour le jeu multijoueur
+            Pane gamePane = new Pane(gameEngine.getCanvas());
+            Scene multiplayerScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
+        
+            // Configurer les contrôles pour le multijoueur
+            multiplayerScene.setOnKeyPressed(event -> {
+                switch (event.getCode()) {
+                    // Contrôles du joueur 2
+                    case Q -> gameEngine.getGameState().getRacketPlayer2().moveLeft();  // Joueur 2 : Gauche
+                    case D -> gameEngine.getGameState().getRacketPlayer2().moveRight(); // Joueur 2 : Droite
+        
+                    // Pause
+                    case P -> {
+                        gameEngine.handleUserInput("pause");
+                    }
+                }
+            });
+        
+            // Basculer vers la scène multijoueur
+            stage.setScene(multiplayerScene);
+            multiplayerScene.getRoot().requestFocus(); // Redonner le focus à la scène
+        });
 
         settingsButton.setOnAction(e -> System.out.println("Fonctionnalité: Réglages"));
 

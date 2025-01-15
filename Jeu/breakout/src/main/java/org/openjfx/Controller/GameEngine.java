@@ -6,6 +6,8 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 
 public class GameEngine {
@@ -69,6 +71,10 @@ public class GameEngine {
         gameState.updateBlaster();
     }
 
+    public GameState getGameState(){
+        return this.gameState;
+    }
+
     // Méthodes pour interagir avec InputHandler
     public void setRacketPosition(double x) {
         inputHandler.setRacketPosition(x);
@@ -78,10 +84,20 @@ public class GameEngine {
         inputHandler.handleUserInput(input);
     }
 
+    public void setMultiplayer(boolean isMultiplayer) {
+        gameState.setMultiplayer(isMultiplayer);
+        if (isMultiplayer) {    
+            gameState.initializeMultiplayer();
+        }
+    }
+
 
     public void setupInputHandling(Scene scene) {
         scene.setOnKeyPressed(event -> {
             switch (event.getCode()) {
+
+                case Q -> gameState.getRacketPlayer2().moveLeft();
+                case D -> gameState.getRacketPlayer2().moveRight();
                 case P -> handleUserInput("pause");
                 case N -> {
                     if (gameState.isPaused()) {
@@ -97,7 +113,7 @@ public class GameEngine {
                         System.out.println("Action 'Recommencer' désactivée en pleine partie.");
                     }
                 }
-                case Q -> handleUserInput("quit");
+                case L -> handleUserInput("quit");
                 case H -> {
                     if (gameState.isPaused()) {
                         handleUserInput("home");
@@ -130,6 +146,9 @@ public class GameEngine {
         gameState.setPaused(false);
         levelManager.resetGame();
         gameState.getRacket().reset();  // Réinitialise la raquette
+        if (gameState.isMultiplayer()) {
+            gameState.getRacketPlayer2().reset(); // Réinitialiser la raquette du joueur 2
+        }
         gameState.getBall().reset();    // Réinitialise la balle
     }
     public void startGameAtLevel(int level) {
@@ -141,7 +160,11 @@ public class GameEngine {
     
         levelManager.resetGame();       // Réinitialiser les composants du jeu
         gameState.getRacket().reset();
+        if (gameState.isMultiplayer()) {
+            gameState.getRacketPlayer2().reset();
+        }
         gameState.getBall().reset();
+        setupInputHandling(canvas.getScene());
     }
     
 }
