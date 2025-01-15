@@ -24,6 +24,11 @@ public class BonusManager {
                 iterator.remove();
                 continue;
             }
+            if (bonus.checkCollision(gameState.getRacketPlayer2())) {
+                activateBonus(bonus);
+                iterator.remove();
+                continue;
+            }
 
             bonus.reduceDuration(0.016);
 
@@ -46,7 +51,44 @@ public class BonusManager {
         switch (bonus.getType()) {
             case 0 -> {
                 // Agrandit la raquette
-                gameState.getRacket().setWidth(gameState.getRacket().getWidth() + 20);
+                gameState.getRacketPlayer2().setWidth(gameState.getRacketPlayer2().getWidth() + 20);
+                scheduleBonusReset(bonus.getDuration(), () -> gameState.getRacketPlayer2().setWidth(gameState.getRacketPlayer2().getWidth() - 20));
+                setBonusMessage("Raquette agrandie 8sec !");
+            }
+            case 1 -> {
+                // Ralentit la balle
+                gameState.getBall().setSpeed(gameState.getBall().getYSpeed() * 0.8, gameState.getBall().getXSpeed() * 0.8);
+                scheduleBonusReset(bonus.getDuration (), () -> gameState.getBall().setSpeed(gameState.getBall().getYSpeed() / 0.8, gameState.getBall().getXSpeed() / 0.8));
+                setBonusMessage("Balle ralentie 5sec !");
+            }
+            case 2 -> {
+                // Augmente temporairement le score
+                if (gameState.getBrickManager().checkBrickCollision(gameState.getBall()) == 0) {
+                    gameState.getBrickManager().setTemporaryScoreBonus(gameState.getBrickManager().getTemporaryScoreBonus() + 40);
+                }
+                scheduleBonusReset(bonus.getDuration(), () -> gameState.setScore(gameState.getScore() + gameState.getBrickManager().getTemporaryScoreBonus()));
+                scheduleBonusReset(bonus.getDuration(), () -> gameState.getBrickManager().setTemporaryScoreBonus(0));
+                setBonusMessage("Score x5 10sec !");
+            }
+            case 3->{
+                gameState.getBall().setSize(gameState.getBall().getSize()+13);
+                scheduleBonusReset(bonus.getDuration(),() -> gameState.getBall().setSize((gameState.getBall().getSize()-13)));
+                setBonusMessage("Balle agrandie 5sec !");
+            }
+            case 4 -> {
+                gameState.getBlaster().activerblaster(); // Active le blaster
+                setBonusMessage("Blaster activé pendant 5 secondes!");
+            }
+            
+            default -> throw new IllegalStateException("Type de bonus inconnu : " + bonus.getType());
+        }
+    }
+
+    public void activateBonus2(Bonus bonus) {
+        switch (bonus.getType()) {
+            case 0 -> {
+                // Agrandit la raquette
+                gameState.getRacketPlayer2().setWidth(gameState.getRacket().getWidth() + 20);
                 scheduleBonusReset(bonus.getDuration(), () -> gameState.getRacket().setWidth(gameState.getRacket().getWidth() - 20));
                 setBonusMessage("Raquette agrandie 8sec !");
             }
