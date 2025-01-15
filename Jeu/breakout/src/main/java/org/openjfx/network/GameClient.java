@@ -7,68 +7,79 @@ import java.io.PrintWriter;
 import java.net.Socket;
 
 public class GameClient {
-    private final String serverAddress = "127.0.0.1"; // Adresse du serveur
-    private final int port = 12345;
-    private PrintWriter out;
-    private volatile double racketPosition = 0; // Position locale de la raquette
+    private static final String SERVER_ADDRESS = "127.0.0.1";
+    private static final int PORT = 54321;
+    private static PrintWriter out;
+    private static BufferedReader in;
+    private static Socket socket;
 
-    public void startClient() {
-        try (Socket socket = new Socket(serverAddress, port);
-             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-
+    /**
+     * Initialise le client et établit une connexion avec le serveur.
+     */
+    public static void startClient() {
+        try {
+            socket = new Socket(SERVER_ADDRESS, PORT);
             out = new PrintWriter(socket.getOutputStream(), true);
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
+            System.out.println("Connecté au serveur !");
             // Thread pour écouter les messages du serveur
-            new Thread(() -> listenForMessages(in)).start();
-
-            // Thread pour envoyer la position de la raquette à 30 FPS
-            new Thread(() -> {
-                try {
-                    while (true) {
-                        sendMessage("MOVE_RACKET " + racketPosition);
-                        Thread.sleep(33); // 30 FPS
-                    }
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }).start();
-
+            new Thread(GameClient::listenToServer, "Thread Serveur").start();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Erreur lors de la connexion au serveur : " + e.getMessage());
         }
     }
 
-    private void listenForMessages(BufferedReader in) {
+    /**
+     * Écoute les messages du serveur.
+     */
+    private static void listenToServer() {
         try {
             String message;
             while ((message = in.readLine()) != null) {
-                if (message.startsWith("MOVE_RACKET")) {
-                    double newPosition = Double.parseDouble(message.split(" ")[1]);
-                    updateRacketPosition(newPosition); // Met à jour la raquette localement
-                }
+                System.out.println("Message reçu du serveur : " + message);
+                // Traitez les messages ici
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Erreur lors de l'écoute des messages du serveur : " + e.getMessage());
         }
     }
 
-    public void setRacketPosition(double x) {
-        racketPosition = x; // Mise à jour locale
-    }
-
-    private void updateRacketPosition(double x) {
-        System.out.println("Position de la raquette mise à jour : " + x);
-        // Exemple : Mettre à jour l'état de jeu local
-        // gameState.getRacket().setXPos(x);
-    }
-
-    public void sendMessage(String message) {
+    /**
+     * Envoie un message au serveur.
+     * 
+     * @param message Le message à envoyer.
+     */
+    public static void sendMessage(String message) {
         if (out != null) {
             out.println(message);
+        } else {
+            System.err.println("Impossible d'envoyer le message, le client n'est pas connecté.");
         }
     }
 
+    /**
+     * Ferme la connexion avec le serveur.
+     */
+    public static void closeConnection() {
+        try {
+            if (socket != null) {
+                socket.close();
+            }
+            System.out.println("Connexion fermée.");
+        } catch (IOException e) {
+            System.err.println("Erreur lors de la fermeture de la connexion : " + e.getMessage());
+        }
+    }
+
+    /**
+     * Point d'entrée pour tester la classe avec Gradle.
+     */
     public static void main(String[] args) {
-        new GameClient().startClient();
+        System.out.println("Lancement du client réseau...");
+        startClient();
+
+        // Exemple d'envoi d'un message au serveur
+        sendMessage("HELLO_SERVER");
     }
 }

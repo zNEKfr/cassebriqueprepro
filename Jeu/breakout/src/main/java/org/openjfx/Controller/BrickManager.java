@@ -231,6 +231,15 @@ private void notifyServerBrickHit(Brick brick) {
     NetworkManager.sendMessageToServer(message);
 }
 
+/**
+ * Retourne la liste des briques du niveau actuel.
+ *
+ * @return La liste des briques.
+ */
+public List<Brick> getBricks() {
+    return bricks;
+}
+
 
 
 
