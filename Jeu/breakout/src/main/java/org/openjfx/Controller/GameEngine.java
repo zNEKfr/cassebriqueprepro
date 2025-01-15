@@ -67,7 +67,18 @@ public class GameEngine {
         updateGameLogic();
         gameRenderer.renderScene();
     }
-    
+    public GameState getGameState(){
+        return this.gameState;
+    }
+
+    public void setMultiplayer(boolean isMultiplayer) {
+        gameState.setMultiplayer(isMultiplayer);
+        if (isMultiplayer) {    
+            gameState.initializeMultiplayer();
+        }
+    }
+
+
     
 
     private void updateGameLogic() {
@@ -146,6 +157,9 @@ public class GameEngine {
                         System.out.println("Action 'Recommencer' désactivée en pleine partie.");
                     }
                 }
+                case W -> gameState.getRacketPlayer2().moveLeft();
+                case C -> gameState.getRacketPlayer2().moveRight();
+
                 case Q -> handleUserInput("quit");
                 case H -> {
                     if (gameState.isPaused()) {
@@ -178,6 +192,10 @@ public class GameEngine {
         gameState.setGamePaused(false);
         gameState.setPaused(false);
         levelManager.resetGame();
+        if (gameState.isMultiplayer()) {
+            gameState.getRacketPlayer2().reset(); // Réinitialiser la raquette du joueur 2
+        }
+
         gameState.getRacket().reset();  // Réinitialise la raquette
         gameState.getBall().reset();    // Réinitialise la balle
         startBallSync();
@@ -189,6 +207,11 @@ public class GameEngine {
         gameState.setPaused(false);     // Désactiver la pause
         gameState.setCurrentLevel(level); // Fixer le niveau choisi
         levelManager.loadLevel();
+        if (gameState.isMultiplayer()) {
+            gameState.getRacketPlayer2().reset();
+        }
+        setupInputHandling(canvas.getScene());
+
     
         levelManager.resetGame();       // Réinitialiser les composants du jeu
         gameState.getRacket().reset();

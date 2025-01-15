@@ -38,6 +38,11 @@ public class GameRenderer {
 
         // Dessiner les éléments du jeu
         gameState.getRacket().draw(gc, isDarkMode);
+
+        if (gameState.isMultiplayer()) {
+            gameState.getRacketPlayer2().draw(gc, isDarkMode); // Dessiner la raquette du joueur 2 en mode multijoueur
+        }
+
         gameState.getBall().draw(gc, isDarkMode);
         gameState.getBrickManager().drawBricks(gc, isDarkMode);
         if (gameState.getBlaster().getblasterbonus()) {

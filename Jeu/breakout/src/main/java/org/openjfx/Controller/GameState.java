@@ -3,6 +3,7 @@ package org.openjfx.Controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.openjfx.GameSettings;
 import org.openjfx.Model.Ball;
 import org.openjfx.Model.Blaster;
 import org.openjfx.Model.Bonus;
@@ -22,6 +23,8 @@ public class GameState {
     private BrickManager brickManager;
     private List<Bonus> activeBonuses;
     private final Blaster blaster = new Blaster("/Images/Blasterimage2/");
+    private Racket racketPlayer2;
+
 
 
     // Variables d'état
@@ -72,6 +75,14 @@ public class GameState {
     public Ball getBall() {
         return ball;
     }
+
+    public void initializeMultiplayer() {
+    if (isMultiplayer) {
+        this.racketPlayer2 = new Racket();
+        this.racketPlayer2.setXPos(GameSettings.WIDTH / 2 + 100);
+    }
+}
+
 
     public void setBall(Ball ball) {
         this.ball = ball;
@@ -143,6 +154,22 @@ public class GameState {
             blaster.update(brickManager, racket); // Passe également la raquette pour le recentrage
         }
     }
+
+    public Racket getRacketPlayer2() {
+        return racketPlayer2;
+    }
+
+
+    private boolean isMultiplayer = false;
+
+    public boolean isMultiplayer() {
+        return isMultiplayer;
+    }
+    
+    public void setMultiplayer(boolean isMultiplayer) {
+        this.isMultiplayer = isMultiplayer;
+    }
+
     
     
     
