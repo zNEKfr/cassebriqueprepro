@@ -1,6 +1,7 @@
 package org.openjfx;
 
 import org.openjfx.Controller.GameEngine;
+import org.openjfx.Network.GameClient;
 import org.openjfx.View.MainMenu;
 
 import javafx.animation.KeyFrame;
@@ -21,6 +22,7 @@ public class BreakOut extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
+        GameClient.startClient();
      // Création du Canvas pour le jeu
     Canvas canvas = new Canvas(GameSettings.WIDTH, GameSettings.HEIGHT);
 
@@ -87,5 +89,6 @@ public class BreakOut extends Application {
 }
     public static void main(String[] args) {
         launch(args);
+        
     }
  }
