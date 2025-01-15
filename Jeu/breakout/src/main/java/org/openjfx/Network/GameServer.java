@@ -57,23 +57,37 @@ public class GameServer {
         private final Socket clientSocket;
         private final GameServer server;
         private PrintWriter out;
-
+        private final String clientId;
+    
         public ClientHandler(Socket clientSocket, GameServer server) {
             this.clientSocket = clientSocket;
             this.server = server;
+            this.clientId = generateClientId();
         }
-
+    
+        private String generateClientId() {
+            return "CLIENT-" + System.currentTimeMillis(); // Exemple : ID basé sur un timestamp
+        }
+    
+        public String getClientId() {
+            return clientId;
+        }
+    
         @Override
         public void run() {
             try (
                 BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
             ) {
                 out = new PrintWriter(clientSocket.getOutputStream(), true);
-
+    
+                // Envoyer l'identifiant au client
+                out.println("SET_ID " + clientId);
+                System.out.println("Client connecté avec l'ID : " + clientId);
+    
                 String message;
                 while ((message = in.readLine()) != null) {
-                    System.out.println("Message reçu du client " + getClientAddress() + " : " + message);
-
+                    System.out.println("Message reçu du client " + clientId + " (" + getClientAddress() + ") : " + message);
+    
                     if (message.startsWith("BRICK_HIT")) {
                         handleBrickHitMessage(message);
                     } else if (message.startsWith("BALL_POSITION")) {
@@ -83,7 +97,7 @@ public class GameServer {
                     }
                 }
             } catch (IOException e) {
-                System.err.println("Erreur lors de la communication avec le client " + getClientAddress() + " : " + e.getMessage());
+                System.err.println("Erreur lors de la communication avec le client " + clientId + " : " + e.getMessage());
             } finally {
                 try {
                     clientSocket.close();
@@ -93,7 +107,7 @@ public class GameServer {
                 }
             }
         }
-
+    
         /**
          * Gère un message de collision de brique.
          *
@@ -101,9 +115,9 @@ public class GameServer {
          */
         private void handleBrickHitMessage(String message) {
             System.out.println("Diffusion d'un événement de collision de brique : " + message);
-            server.broadcast(message); // Diffuser le message à tous les clients
+            server.broadcast(clientId + " " + message); // Diffuser le message avec l'ID du client
         }
-
+    
         /**
          * Gère un message de position de balle.
          *
@@ -111,9 +125,9 @@ public class GameServer {
          */
         private void handleBallPositionMessage(String message) {
             System.out.println("Diffusion de la position de la balle : " + message);
-            server.broadcast(message); // Diffuser la position de la balle à tous les clients
+            server.broadcast(clientId + " " + message); // Diffuser le message avec l'ID du client
         }
-
+    
         /**
          * Gère un message de position de raquette.
          *
@@ -121,9 +135,9 @@ public class GameServer {
          */
         private void handleRacketPositionMessage(String message) {
             System.out.println("Diffusion de la position de la raquette : " + message);
-            server.broadcast(message); // Diffuser la position de la raquette à tous les clients
+            server.broadcast(clientId + " " + message); // Diffuser le message avec l'ID du client
         }
-
+    
         /**
          * Envoie un message au client.
          */
@@ -132,7 +146,7 @@ public class GameServer {
                 out.println(message);
             }
         }
-
+    
         /**
          * Retourne l'adresse du client.
          */
@@ -140,6 +154,7 @@ public class GameServer {
             return clientSocket.getInetAddress().toString();
         }
     }
+    
 
     public static void main(String[] args) {
         new GameServer().startServer();
