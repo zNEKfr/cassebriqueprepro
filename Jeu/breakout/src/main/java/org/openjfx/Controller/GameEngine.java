@@ -3,6 +3,8 @@ package org.openjfx.Controller;
 import java.util.Timer;
 import java.util.TimerTask;
 
+import org.openjfx.BreakOut;
+import org.openjfx.Model.*;
 import org.openjfx.Model.Ball;
 import org.openjfx.Model.Racket;
 import org.openjfx.Network.GameClient;
@@ -26,8 +28,10 @@ public class GameEngine {
     private final Canvas canvas;
     private Timer ballSyncTimer;
     private Timer RacketSyncTimer;
+    private BreakOut breakOut;
 
-    public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton,Stage stage) {
+    public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton,Stage stage, BreakOut breakOut) {
+        this.breakOut = breakOut;
         this.canvas=canvas;
         this.isDarkMode = isDarkMode;
         this.toggleThemeButton = toggleThemeButton;
@@ -38,7 +42,7 @@ public class GameEngine {
         this.levelManager = new LevelManager(gameState);
         this.bonusManager = new BonusManager(gameState);
         this.collisionUtils = new CollisionUtils(gameState, bonusManager);
-        this.inputHandler = new InputHandler(gameState, levelManager,stage,this);
+        this.inputHandler = new InputHandler(gameState, levelManager,stage,this,breakOut);
         this.timeManager = new TimeManager(gameState);
     }
 
@@ -162,7 +166,7 @@ public class GameEngine {
 
                 case A -> handleUserInput("quit");
                 case H -> {
-                    if (gameState.isPaused()) {
+                    if (gameState.isPaused() || gameState.isGamePaused()) {
                         handleUserInput("home");
                     } else {
                         System.out.println("Action 'Retour au menu principal' désactivée en pleine partie.");
@@ -188,7 +192,7 @@ public class GameEngine {
     }
 
     public void startGame() {
-        gameState.setGameStarted(true);
+        gameState.setGameStarted(false);
         gameState.setGamePaused(false);
         gameState.setPaused(false);
         levelManager.resetGame();

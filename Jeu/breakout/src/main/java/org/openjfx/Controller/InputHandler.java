@@ -1,5 +1,6 @@
 package org.openjfx.Controller;
 
+import org.openjfx.BreakOut;
 import org.openjfx.View.MainMenu;
 
 import javafx.scene.Scene;
@@ -10,12 +11,14 @@ public class InputHandler {
     private final LevelManager levelManager;
     private final Stage stage; // Ajout de la référence à Stage
     private final GameEngine gameEngine; // Ajout de la référence à GameEngine
+    private BreakOut breakOut;
 
-    public InputHandler(GameState gameState, LevelManager levelManager,Stage stage,GameEngine gameEngine) {
+    public InputHandler(GameState gameState, LevelManager levelManager,Stage stage,GameEngine gameEngine, BreakOut breakOut) {
         this.gameState = gameState;
         this.levelManager = levelManager;
         this.stage=stage;
         this.gameEngine=gameEngine;
+        this.breakOut=breakOut;
     }
 
     public void handleUserInput(String input) {
@@ -62,11 +65,11 @@ public class InputHandler {
                 System.exit(0);
             }
             case "home" -> {
-                if (gameState.isPaused() || !gameState.isGameStarted()) {
+                if (gameState.isPaused() || !gameState.isGameStarted() || !gameState.isGamePaused()) {
                     System.out.println("Retour au menu principal.");
                     gameState.resetState(); // Réinitialise l'état du jeu
                     MainMenu mainMenu = new MainMenu();
-                    Scene mainMenuScene = mainMenu.createMainMenu(stage, gameState.getGameEngine());
+                    Scene mainMenuScene = mainMenu.createMainMenu(stage, gameState.getGameEngine(),breakOut);
                     gameEngine.setupInputHandling(mainMenuScene); // Configure les événements clavier
                     stage.setScene(mainMenuScene);
                     mainMenuScene.getRoot().requestFocus(); // Redonne le focus

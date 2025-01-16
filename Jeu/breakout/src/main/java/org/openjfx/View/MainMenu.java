@@ -1,7 +1,7 @@
 package org.openjfx.View;
 
 import org.openjfx.Controller.GameEngine;
-import org.openjfx.GameSettings;
+import org.openjfx.*;
 
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -11,7 +11,9 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class MainMenu{
-public Scene createMainMenu(Stage stage, GameEngine gameEngine) {
+    private BreakOut breakOut;
+public Scene createMainMenu(Stage stage, GameEngine gameEngine, BreakOut breakOut) {
+    this.breakOut = breakOut;
     VBox menuLayout = new VBox(20); // Espacement entre les boutons
     menuLayout.setStyle("-fx-alignment: center; -fx-background-color: #333;");
 
@@ -29,7 +31,7 @@ public Scene createMainMenu(Stage stage, GameEngine gameEngine) {
     // Actions des boutons
     startGameButton.setOnAction(e -> {
         gameEngine.startGame(); // Démarre la partie
-        Pane gamePane = new Pane(gameEngine.getCanvas());
+        Pane gamePane = new Pane(gameEngine.getCanvas(), breakOut.getToggleThemeButton());
         Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
         gameEngine.setupInputHandling(gameScene); // Configure les événements clavier
         stage.setScene(gameScene);
@@ -47,7 +49,7 @@ public Scene createMainMenu(Stage stage, GameEngine gameEngine) {
         gameEngine.startGame(); // Démarrer la partie
     
         // Création d'une scène pour le jeu multijoueur
-        Pane gamePane = new Pane(gameEngine.getCanvas());
+        Pane gamePane = new Pane(gameEngine.getCanvas(),breakOut.getToggleThemeButton());
         Scene multiplayerScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
     
         // Configurer les contrôles pour le multijoueur
@@ -111,7 +113,7 @@ public Scene createLevelSelectionMenu(Stage stage, GameEngine gameEngine) {
     backButton.setStyle("-fx-font-size: 16px; -fx-background-color: #444; -fx-text-fill: white;");
     backButton.setOnAction(e -> {
         // Retour au menu principal
-        Scene mainMenuScene = createMainMenu(stage, gameEngine);
+        Scene mainMenuScene = createMainMenu(stage, gameEngine,breakOut);
         gameEngine.setupInputHandling(mainMenuScene); // Configure les événements clavier
         stage.setScene(mainMenuScene);
         mainMenuScene.getRoot().requestFocus(); // Redonne le focus

@@ -72,6 +72,7 @@ public class GameRenderer {
     }
 
     public void renderStartScreen() {
+        toggleThemeButton.setVisible(true);
         Color backgroundColor = isDarkMode ? Color.BLACK : Color.WHITE;
         Color textColor = isDarkMode ? Color.WHITE : Color.BLACK;
         gameState.getBlaster().desactiverblaster();
@@ -97,7 +98,7 @@ public class GameRenderer {
         gc.fillText("Appuyez sur :", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);
         gc.fillText("[N] pour le niveau suivant", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 30);
         gc.fillText("[R] pour recommencer", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 60);
-        gc.fillText("[Q] pour quitter", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 90);
+        gc.fillText("[A] pour quitter", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2 + 90);
     }
 
     public void renderPauseScreenGame() {

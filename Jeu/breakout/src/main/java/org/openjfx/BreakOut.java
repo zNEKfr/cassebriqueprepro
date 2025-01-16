@@ -19,6 +19,11 @@ import javafx.util.Duration;
 public class BreakOut extends Application {
     private GameEngine gameEngine;
     private boolean isDarkMode = false; // mode sombre ou pas ?
+    private Button toggleThemeButton;
+
+    public Button getToggleThemeButton() {
+        return toggleThemeButton;
+    }
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -27,7 +32,7 @@ public class BreakOut extends Application {
     Canvas canvas = new Canvas(GameSettings.WIDTH, GameSettings.HEIGHT);
 
      // Bouton pour changer de mode (clair/sombre)
-    Button toggleThemeButton = new Button(isDarkMode ? "Mode Clair" : "Mode Sombre");
+    toggleThemeButton = new Button(isDarkMode ? "Mode Clair" : "Mode Sombre");
     toggleThemeButton.setLayoutX(isDarkMode ? GameSettings.WIDTH - 565 : GameSettings.WIDTH - 585);
     toggleThemeButton.setLayoutY(450);
     toggleThemeButton.setOnAction(event -> {
@@ -38,7 +43,7 @@ public class BreakOut extends Application {
     toggleThemeButton.setStyle("-fx-background-color: transparent; -fx-border-color: #465a0d; -fx-text-fill: #465a0d; -fx-font-weight: bold; -fx-font-size: 20px;");
 
      // Initialisation du moteur de jeu
-     this.gameEngine = new GameEngine(canvas, isDarkMode, toggleThemeButton,stage);
+     this.gameEngine = new GameEngine(canvas, isDarkMode, toggleThemeButton,stage,this);
  
      // Timeline pour mettre à jour le jeu toutes les 10 ms
     Timeline tl = new Timeline(new KeyFrame(Duration.millis(10), e -> gameEngine.run()));
@@ -49,6 +54,7 @@ public class BreakOut extends Application {
     canvas.setOnMouseClicked(e -> {
          if (!gameEngine.isGameStarted()) { // Vérifie si le jeu est déjà en cours
             gameEngine.startGame();
+            gameEngine.getGameState().setGameStarted(true);
  
              // Crée une nouvelle scène pour le jeu
             Pane gamePane = new Pane(canvas);
@@ -65,7 +71,7 @@ public class BreakOut extends Application {
  
      // Création et affichage du menu principal
     MainMenu mainMenu = new MainMenu();
-    Scene mainMenuScene = mainMenu.createMainMenu(stage, gameEngine);
+    Scene mainMenuScene = mainMenu.createMainMenu(stage, gameEngine,this);
  
      // Paramètres de la fenêtre principale
     stage.setTitle("Breakout");

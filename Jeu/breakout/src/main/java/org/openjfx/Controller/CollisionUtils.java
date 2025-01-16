@@ -59,7 +59,7 @@ public class CollisionUtils {
 
         switch (collisionType) {
             case 0: // Collision verticale, brique détruite
-                
+            Audio.playSound("/org/openjfx/audio/casse.wav");
                 System.out.println("Collision verticale, brique détruite (0)");
                 handleBonus(collidedBrick);
                 ball.reverseYSpeed();
@@ -71,7 +71,7 @@ public class CollisionUtils {
                 break;
     
             case 2: // Collision horizontale, brique détruite
-                
+                Audio.playSound("/org/openjfx/audio/casse.wav");
                 System.out.println("2Collision horizontale, brique détruite (2)");
                 handleBonus(collidedBrick);
                 //ball.reverseYSpeed();
@@ -82,7 +82,9 @@ public class CollisionUtils {
                 //System.out.println("bCollision horizontale, brique non détruite (3)");
                 break;
     
-            case 5: ball.reverseXSpeed();
+            case 5:
+            Audio.playSound("/org/openjfx/audio/casse.wav"); 
+            ball.reverseXSpeed();
             ball.reverseYSpeed();// Collision avec un coin, brique détruite
             case 6: // Collision avec un coin, brique non détruite
                

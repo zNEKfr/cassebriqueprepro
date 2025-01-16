@@ -133,19 +133,19 @@ public class Ball {
      */
     public void checkWallCollision() {
         if (xPos - radius <= 0) {
-            Audio.playSound("/org/openjfx/audio/mur.wav");
+            Audio.playSound("/org/openjfx/audio/rebondraquet.wav");
             xPos = radius + 1;
             reverseXSpeed();
         }
 
         if (xPos + radius >= GameSettings.WIDTH) {
-            Audio.playSound("/org/openjfx/audio/mur.wav");
+            Audio.playSound("/org/openjfx/audio/rebondraquet.wav");
             xPos = GameSettings.WIDTH - radius - 1;
             reverseXSpeed();
         }
 
         if (yPos - radius <= 0) {
-            Audio.playSound("/org/openjfx/audio/mur.wav");
+            Audio.playSound("/org/openjfx/audio/rebondraquet.wav");
             yPos = radius + 1;
             reverseYSpeed();
         }
