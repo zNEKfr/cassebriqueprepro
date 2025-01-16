@@ -1,6 +1,6 @@
 plugins {
-  id 'application'
-  id 'org.openjfx.javafxplugin' version '0.1.0'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
 }
 
 repositories {
@@ -13,5 +13,51 @@ javafx {
 }
 
 application {
-    mainClass = 'org.openjfx.BreakOut'
+    mainClass = 'org.openjfx.BreakOut' // Classe principale par défaut
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDir 'src/main/resources'  // Dossier des ressources comme les images
+        }
+    }
+}
+
+tasks.withType(ProcessResources) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
+    implementation 'org.openjfx:javafx-controls:21.0.1'
+    implementation 'org.openjfx:javafx-fxml:21.0.1'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "PASSED", "FAILED", "SKIPPED"
+    }
+}
+
+// Tâche pour exécuter le serveur
+tasks.register('runServer', JavaExec) {
+    group = 'application'
+    description = 'Lancer le serveur GameServer'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.openjfx.Network.GameServer' // Chemin complet vers GameServer
+    standardInput = System.in // Permet de lire l'entrée utilisateur si nécessaire
+    jvmArgs = ['-Djava.net.preferIPv4Stack=true'] // Options JVM pour le réseau
+}
+
+// Tâche pour exécuter le client
+tasks.register('runClient', JavaExec) {
+    group = 'application'
+    description = 'Lancer le client GameClient'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.openjfx.Network.GameClient' // Chemin complet vers GameClient
+    standardInput = System.in // Permet de lire l'entrée utilisateur
+    jvmArgs = ['-Djava.net.preferIPv4Stack=true'] // Options JVM pour le réseau
 }
