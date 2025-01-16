@@ -160,7 +160,7 @@ public class GameEngine {
                 case W -> gameState.getRacketPlayer2().moveLeft();
                 case C -> gameState.getRacketPlayer2().moveRight();
 
-                case Q -> handleUserInput("quit");
+                case A -> handleUserInput("quit");
                 case H -> {
                     if (gameState.isPaused()) {
                         handleUserInput("home");

@@ -30,10 +30,18 @@ public class CollisionUtils {
     private void handleBallCollisions() {
         Ball ball = gameState.getBall();
         Racket racket = gameState.getRacket();
+        
 
         if (ball.checkRacketCollision(racket)) {
             gameState.setScore(gameState.getScore() + 5);
         }
+        if(gameState.isMultiplayer()){
+            Racket racket2=gameState.getRacketPlayer2(); 
+            if (ball.checkRacketCollision(racket2)) {
+                gameState.setScore(gameState.getScore() + 5);
+            }
+        }
+        
 
         if (ball.isOutOfBound()) {
             gameState.setGameStarted(false);
