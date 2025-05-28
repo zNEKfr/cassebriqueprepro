@@ -60,6 +60,7 @@ public class GameRenderer {
         // Dessiner les bonus actifs
         for (Bonus bonus : gameState.getActiveBonuses()) {
             bonus.draw(gc);
+            
         }
 
         // Afficher le message du bonus actif
@@ -102,9 +103,13 @@ public class GameRenderer {
     }
 
     public void renderPauseScreenGame() {
-        gc.setFill(Color.BLACK);
+        Color backgroundColor = isDarkMode ? Color.BLACK : Color.WHITE;
+        Color textColor = isDarkMode ? Color.WHITE : Color.BLACK;
+
+        gc.setFill(backgroundColor);
         gc.fillRect(0, 0, GameSettings.WIDTH, GameSettings.HEIGHT);
-        gc.setFill(Color.WHITE);
+        gameState.getBlaster().desactiverblaster();
+        gc.setFill(textColor);
         gc.setFont(Font.font(25));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.fillText("Jeu en pause", GameSettings.WIDTH / 2, GameSettings.HEIGHT / 2);

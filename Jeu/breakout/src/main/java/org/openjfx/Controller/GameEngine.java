@@ -4,11 +4,11 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 import org.openjfx.BreakOut;
-import org.openjfx.Model.*;
 import org.openjfx.Model.Ball;
 import org.openjfx.Model.Racket;
 import org.openjfx.Network.GameClient;
 import org.openjfx.View.GameRenderer;
+import org.openjfx.View.MainMenu;
 
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
@@ -29,6 +29,7 @@ public class GameEngine {
     private Timer ballSyncTimer;
     private Timer RacketSyncTimer;
     private BreakOut breakOut;
+    private Stage stage;
 
     public GameEngine(Canvas canvas, boolean isDarkMode, Button toggleThemeButton,Stage stage, BreakOut breakOut) {
         this.breakOut = breakOut;
@@ -37,6 +38,7 @@ public class GameEngine {
         this.toggleThemeButton = toggleThemeButton;
         this.gameState = new GameState();
         this.gameState.setGameEngine(this);
+        this.stage = stage;
 
         this.gameRenderer = new GameRenderer(canvas.getGraphicsContext2D(), gameState, isDarkMode, toggleThemeButton);
         this.levelManager = new LevelManager(gameState);
@@ -144,6 +146,7 @@ public class GameEngine {
     
 
     public void setupInputHandling(Scene scene) {
+        if(scene!=null){
         scene.setOnKeyPressed(event -> {
             switch (event.getCode()) {
                 case P -> handleUserInput("pause");
@@ -165,16 +168,24 @@ public class GameEngine {
                 case C -> gameState.getRacketPlayer2().moveRight();
 
                 case A -> handleUserInput("quit");
+                case Q -> {
+                System.out.println("Quitter le jeu.");
+                System.exit(0);
+                }
                 case H -> {
-                    if (gameState.isPaused() || gameState.isGamePaused()) {
-                        handleUserInput("home");
-                    } else {
-                        System.out.println("Action 'Retour au menu principal' désactivée en pleine partie.");
-                    }
+                        setMultiplayer(false);
+                        System.out.println("Retour au menu principal.");
+                        gameState.resetState(); // Réinitialise l'état du jeu
+                        MainMenu mainMenu = new MainMenu();
+                        Scene mainMenuScene = mainMenu.createMainMenu(stage, gameState.getGameEngine(),breakOut);
+                        setupInputHandling(mainMenuScene); // Configure les événements clavier
+                        stage.setScene(mainMenuScene);
+                        mainMenuScene.getRoot().requestFocus(); // Redonne le focus
                 }
                 default -> System.out.println("Touche non prise en charge : " + event.getCode());
             }
         });
+        }
     }
     
     
@@ -206,7 +217,7 @@ public class GameEngine {
         startRacketSync();
     }
     public void startGameAtLevel(int level) {
-        gameState.setGameStarted(true);  // Démarrer le jeu
+        gameState.setGameStarted(false);  // Démarrer le jeu
         gameState.setGamePaused(false); // Débloquer le jeu
         gameState.setPaused(false);     // Désactiver la pause
         gameState.setCurrentLevel(level); // Fixer le niveau choisi

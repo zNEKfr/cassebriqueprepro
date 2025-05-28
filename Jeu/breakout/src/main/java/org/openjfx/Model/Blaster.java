@@ -101,7 +101,7 @@ public class Blaster {
      * @param racket La raquette utilisée pour positionner le blaster.
      */
     public void resetToRacketPosition(Racket racket) {
-        setPositionx(racket.getXPos() - 20 / 2);
+        setPositionx(racket.getXPos() - 30 / 2);
         setPositiony(GameSettings.HEIGHT - racket.getHeight() - 50);
     }
 

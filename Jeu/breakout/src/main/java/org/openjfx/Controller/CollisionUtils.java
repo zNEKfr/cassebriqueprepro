@@ -208,8 +208,8 @@ public class CollisionUtils {
 public static boolean isBlasterCollidingWithBrick(Blaster blaster, Brick brick) {
     double blasterX = blaster.getPositionx();
     double blasterY = blaster.getPositiony();
-    double blasterWidth = 30;  // Ajoutez une méthode pour obtenir la largeur
-    double blasterHeight = 100; // Ajoutez une méthode pour obtenir la hauteur
+    double blasterWidth = 100;  // Ajoutez une méthode pour obtenir la largeur
+    double blasterHeight = 30; // Ajoutez une méthode pour obtenir la hauteur
 
     double brickX = brick.getX();
     double brickY = brick.getY();
@@ -217,8 +217,8 @@ public static boolean isBlasterCollidingWithBrick(Blaster blaster, Brick brick) 
     double brickHeight = brick.getHeight();
 
     // Vérification de l'intersection entre les deux rectangles
-    return blasterX < brickX + brickWidth &&
-           blasterX + blasterWidth > brickX &&
+    return blasterX < brickX + brickWidth-40 &&
+           blasterX + blasterWidth-40 > brickX &&
            blasterY < brickY + brickHeight-60 &&
            blasterY + blasterHeight > brickY;
 }

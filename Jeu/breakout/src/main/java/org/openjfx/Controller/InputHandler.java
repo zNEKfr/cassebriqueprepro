@@ -68,6 +68,7 @@ public class InputHandler {
                 if (gameState.isPaused() || !gameState.isGameStarted() || !gameState.isGamePaused()) {
                     System.out.println("Retour au menu principal.");
                     gameState.resetState(); // Réinitialise l'état du jeu
+                    gameEngine.setMultiplayer(false);
                     MainMenu mainMenu = new MainMenu();
                     Scene mainMenuScene = mainMenu.createMainMenu(stage, gameState.getGameEngine(),breakOut);
                     gameEngine.setupInputHandling(mainMenuScene); // Configure les événements clavier

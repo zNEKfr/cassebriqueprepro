@@ -96,7 +96,7 @@ public Scene createLevelSelectionMenu(Stage stage, GameEngine gameEngine) {
         levelButton.setOnAction(e -> {
             // Définir le niveau sélectionné
             gameEngine.startGameAtLevel(level);
-            Pane gamePane = new Pane(gameEngine.getCanvas());
+            Pane gamePane = new Pane(gameEngine.getCanvas(), breakOut.getToggleThemeButton());
             Scene gameScene = new Scene(gamePane, GameSettings.WIDTH, GameSettings.HEIGHT);
 
             // Gestion des interactions clavier

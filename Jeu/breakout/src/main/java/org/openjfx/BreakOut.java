@@ -18,7 +18,7 @@ import javafx.util.Duration;
 
 public class BreakOut extends Application {
     private GameEngine gameEngine;
-    private boolean isDarkMode = false; // mode sombre ou pas ?
+    public boolean isDarkMode = false; // mode sombre ou pas ?
     private Button toggleThemeButton;
 
     public Button getToggleThemeButton() {

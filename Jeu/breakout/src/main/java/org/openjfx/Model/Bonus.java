@@ -32,13 +32,13 @@ public class Bonus {
 
         // Génère un type d'effet aléatoire et détermine la durée associée
         Random random = new Random();
-        this.type = random.nextInt(BONUS_TYPE_COUNT);
+        this.type = random.nextInt(0,5);
         switch (type) {
             case 0 -> this.duration = 8; // Agrandissement de la raquette
             case 1 -> this.duration = 5; // Ralentissement de la balle
             case 2 -> this.duration = 10; // Augmentation du score
             case 3 -> this.duration = 5; //Agrandissement de la balle
-            case 4 -> this.duration=4; //Utilisation du blaster 
+            case 4 -> this.duration=10; //Utilisation du blaster 
             default -> throw new IllegalArgumentException("Type de bonus inconnu : " + type);
         }
     }

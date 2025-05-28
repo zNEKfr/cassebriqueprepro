@@ -37,3 +37,4 @@ Thumbs.db
 # Ignorer les fichiers spécifiques à votre projet
 Jeu/breakout/build/
 Jeu/breakout/.gradle/
+Jeu/breakout/.gradle/nb-cache/trust/AB06815344AEADA334E5946FD2446F24E5BEE8F472E6A31BCFC7778D666D1F3D

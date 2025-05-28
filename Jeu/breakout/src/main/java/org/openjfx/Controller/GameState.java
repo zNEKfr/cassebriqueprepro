@@ -45,7 +45,9 @@ public class GameState {
 
     // Messages et durée des bonus
     private String activeBonusMessage;
+    private String TimeBonusMessage;
     private double bonusMessageDuration;
+    
 
     public GameState() {
         // Initialisation des objets du jeu
@@ -224,6 +226,13 @@ public class GameState {
 
     public void setLevelStartTime(long levelStartTime) {
         this.levelStartTime = levelStartTime;
+    }
+
+    public void SetTimeBonusMessage(String TimeBonusMessage){
+        this.TimeBonusMessage=TimeBonusMessage;
+    }
+    public String GetTimeBonusMessage(){
+        return this.TimeBonusMessage;
     }
 
     public long getElapsedTime() {

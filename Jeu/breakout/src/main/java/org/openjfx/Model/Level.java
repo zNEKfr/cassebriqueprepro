@@ -3,7 +3,7 @@ public class Level {
     // Matrices représentant les niveaux
     private static final int[][] LEVEL_1 = {
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-        {0, 0, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0},
+        {3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 0, 1},
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     };
 

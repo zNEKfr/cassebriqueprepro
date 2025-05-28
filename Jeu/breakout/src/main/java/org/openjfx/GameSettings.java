@@ -11,8 +11,8 @@ public class GameSettings {
     public static final double BRICK_HEIGHT = 80;
     //Balle
     public static final int BALL_SIZE=10;
-    public static final int INITIAL_X_SPEED = 5;
-    public static final int INITIAL_Y_SPEED = 5;
+    public static final int INITIAL_X_SPEED = 2;
+    public static final int INITIAL_Y_SPEED = 2;
     //Bonus
     public static final int BONUS_SIZE=15;
     public static final int BONUS_SPEED=2;
