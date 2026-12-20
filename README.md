@@ -1,31 +1,37 @@
-# Casse-Brique
+# Breakout — a brick-breaker game in JavaFX with network play
 
-## Description
-**Casse-Brique** est un jeu de casse-brique classique avec plusieurs niveaux. Le joueur contrôle une raquette pour faire rebondir une balle et détruire toutes les briques sur l'écran. Le jeu inclut des bonus, des obstacles et une progression de difficulté.
+Team project (6 students), Bachelor's in Computer Science (L2), Université Paris Cité, 2024–2025.
 
-## Fonctionnalités principales
-- Raquette et balle interactives.
-- Plusieurs niveaux avec des configurations de briques uniques.
-- Gestion des collisions entre les briques, la balle, et la raquette.
-- Système de bonus et malus pour enrichir le gameplay.
-- Graphiques dynamiques et animations fluides.
+This is a classic brick-breaker game. The player moves a paddle to bounce the ball and destroy every brick on the screen. It has several levels, bonuses and maluses, special bricks, a blaster, and a client/server network mode.
 
-## Technologies utilisées
-- **Langage** : Java
-- **Outils de construction** : Gradle
+## Features
 
-## Installation et exécution
-1. **Prérequis** : Assurez-vous que Java (version 8 ou supérieure) et Gradle sont installés sur votre machine.
-2. Clonez ce dépôt dans votre environnement local :
+- **Gameplay**: paddle and ball physics, and collision detection between the ball, the bricks and the paddle.
+- **Levels**: several levels, each with its own brick layout, and increasing difficulty.
+- **Brick types**: standard bricks, unbreakable bricks, and bonus bricks that drop power-ups.
+- **Bonus system**: several bonus and malus effects, including a blaster.
+- **Interface**: main menu, game settings, sound effects, and smooth animations.
+- **Network mode**: a TCP game server that handles each client in its own thread and broadcasts messages to all connected clients.
+
+## Technical highlights
+
+- **Java with JavaFX**, built with **Gradle**.
+- **MVC architecture**:
+  - `Model/` contains the ball, paddle, bricks, bonuses and levels;
+  - `View/` contains the rendering and the menu;
+  - `Controller/` contains the game engine, collisions, input, levels, bonuses, time and audio.
+- **Brick hierarchy**: `Brick` is the parent class of `StandardBrick`, `UnbreakableBrick` and `BonusBrick`.
+- **Networking**: `ServerSocket`, one thread per client, and broadcasting to all clients.
+
+## Run
+
+Requirements: JDK 17 or later. The Gradle wrapper is included.
+
 ```bash
-git clone https://moule.informatique.univ-paris-diderot.fr/antonyam/cassebriqueprepro.git
-git clone git@moule.informatique.univ-paris-diderot.fr:antonyam/cassebriqueprepro.git (ssh)
+cd Jeu/breakout
+./gradlew run          # on Windows: gradlew.bat run
+```
 
-Collaborateurs
-• Leny SOKOU
-• Anistan ANTONY AMALATHAS
-• Rayane KACEMI
-• Thanus NANTHAGOALAN
-• Kenz BOUNZOU
-• Kenny PENELOPE
+## Team
 
+Leny Sokou, Anistan Antony Amalathas, Rayane Kacemi, Thanus Nanthagopalan, Kenz Bounzou, Kenny Penelope. Original repository hosted on the university's GitLab.
